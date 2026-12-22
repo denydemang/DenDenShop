@@ -9,3 +9,5 @@ data
 .DS_Store
 coverage
 npm-debug.log*
+*.tsbuildinfo
+*.mp4.sb-*
