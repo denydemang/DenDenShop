@@ -1,0 +1,30 @@
+services:
+  dendenshop:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dendenshop
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    pids_limit: 200
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+      - /app/.next/cache:size=64m,noexec,nosuid,nodev
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      UPLOAD_DIR: "/app/data/uploads"
+    volumes:
+      - dendenshop_data:/app/data
+
+volumes:
+  dendenshop_data:

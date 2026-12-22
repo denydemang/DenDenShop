@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#f0fdfa"/>
+  <rect x="44" y="42" width="712" height="516" rx="22" fill="#ffffff" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="80" y="96" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f766e" letter-spacing="1.2">KATALOG 02 | FORMAT, WARNA &amp; LISENSI KOMERSIAL</text>
+  <text x="80" y="130" font-family="system-ui, sans-serif" font-size="24" font-weight="800" fill="#111827">Bebas Ubah Warna &amp; Ketebalan Garis</text>
+  <g transform="translate(80,174)">
+    <rect width="200" height="200" rx="18" fill="#111827"/>
+    <text x="24" y="44" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#5eead4">MODE GELAP</text>
+    <circle cx="100" cy="118" r="36" fill="none" stroke="#5eead4" stroke-width="3"/>
+    <path d="M84 118l11 11 22-22" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+
+    <rect x="220" width="200" height="200" rx="18" fill="#faf9f6" stroke="#cbd5e1"/>
+    <text x="244" y="44" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#0f766e">MODE TERANG</text>
+    <circle cx="320" cy="118" r="36" fill="none" stroke="#0f766e" stroke-width="3"/>
+    <path d="M304 118l11 11 22-22" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round"/>
+
+    <rect x="440" width="200" height="200" rx="18" fill="#fef3c7" stroke="#fde68a"/>
+    <text x="464" y="44" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#92400e">WARNA KUSTOM</text>
+    <circle cx="540" cy="118" r="36" fill="none" stroke="#d97706" stroke-width="3"/>
+    <path d="M524 118l11 11 22-22" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <rect x="80" y="408" width="640" height="106" rx="16" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="110" y="450" font-family="system-ui, sans-serif" font-size="15" font-weight="800" fill="#111827">Lisensi Pribadi &amp; Proyek Klien Termasuk</text>
+  <text x="110" y="478" font-family="system-ui, sans-serif" font-size="12" fill="#52525b">Boleh dipakai pada aplikasi web, presentasi, dan materi promosi tanpa wajib atribusi.</text>
+</svg>

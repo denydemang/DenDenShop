@@ -1,0 +1,39 @@
+# Override untuk memakai container MySQL 8.0 sendiri (terisolasi, tanpa bentrok port 3306 host).
+# Pastikan di .env sudah diset:
+#   MYSQL_ROOT_PASSWORD, MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD, dan DATABASE_URL (host: mysql:3306)
+# Jalankan dengan:
+#   docker compose -f docker-compose.yml -f docker-compose.mysql.yml up -d --build
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: dendenshop_mysql
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 300
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    env_file:
+      - .env
+    volumes:
+      - dendenshop_mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "MYSQL_PWD=$$MYSQL_PASSWORD mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER --silent",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  dendenshop:
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  dendenshop_mysql_data:

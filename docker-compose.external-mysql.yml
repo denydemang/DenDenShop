@@ -1,0 +1,15 @@
+# Override untuk terhubung langsung ke container MySQL yang sudah jalan di network Docker lain
+# (contoh: container `laravel_mysql` di network `ticketapp_laravel_network`).
+# Jalankan dengan:
+#   docker compose -f docker-compose.yml -f docker-compose.external-mysql.yml up -d --build
+
+services:
+  dendenshop:
+    networks:
+      - default
+      - existing_mysql
+
+networks:
+  existing_mysql:
+    external: true
+    name: "${MYSQL_DOCKER_NETWORK:?Wajib set MYSQL_DOCKER_NETWORK di file .env}"

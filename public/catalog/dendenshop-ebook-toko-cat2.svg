@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#faf9f6"/>
+  <text x="52" y="68" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#b45309" letter-spacing="1.2">KATALOG 02 | CONTOH HALAMAN ISI &amp; CHECKLIST</text>
+  <!-- Open Spread -->
+  <g transform="translate(52,96)">
+    <rect width="340" height="440" rx="16" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="32" y="48" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#0f766e">BAB 05 | KONVERSI</text>
+    <text x="32" y="82" font-family="system-ui, sans-serif" font-size="20" font-weight="800" fill="#111827">Menutup Pesanan</text>
+    <text x="32" y="108" font-family="system-ui, sans-serif" font-size="20" font-weight="800" fill="#111827">Tanpa Terasa Spam</text>
+    <rect x="32" y="132" width="276" height="8" rx="4" fill="#cbd5e1"/>
+    <rect x="32" y="150" width="256" height="8" rx="4" fill="#e2e8f0"/>
+    <rect x="32" y="168" width="268" height="8" rx="4" fill="#e2e8f0"/>
+    <rect x="32" y="200" width="276" height="122" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="52" y="232" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#0f766e">Struktur Pesan Konfirmasi</text>
+    <text x="52" y="256" font-family="system-ui, sans-serif" font-size="11" fill="#115e59">1. Sebutkan invoice &amp; produk</text>
+    <text x="52" y="276" font-family="system-ui, sans-serif" font-size="11" fill="#115e59">2. Nominal pas yang dibayar</text>
+    <text x="52" y="296" font-family="system-ui, sans-serif" font-size="11" fill="#115e59">3. Estimasi kirim yang jelas</text>
+    <text x="170" y="408" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#94a3b8">64</text>
+
+    <rect x="356" width="340" height="440" rx="16" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="388" y="48" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#b45309">LEMBAR KERJA</text>
+    <text x="388" y="82" font-family="system-ui, sans-serif" font-size="20" font-weight="800" fill="#111827">Checklist Peluncuran</text>
+    <g transform="translate(388,118)" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">
+      <rect width="20" height="20" rx="6" fill="#0f766e"/><path d="M5 10l3.5 3.5L15 7" fill="none" stroke="#ffffff" stroke-width="2.2"/><text x="32" y="15">Riset 5 masalah utama pembeli</text>
+      <rect y="40" width="20" height="20" rx="6" fill="#0f766e"/><path d="M5 50l3.5 3.5L15 47" fill="none" stroke="#ffffff" stroke-width="2.2"/><text x="32" y="55">Siapkan thumbnail + 2 preview</text>
+      <rect y="80" width="20" height="20" rx="6" fill="#0f766e"/><path d="M5 90l3.5 3.5L15 87" fill="none" stroke="#ffffff" stroke-width="2.2"/><text x="32" y="95">Tulis deskripsi &amp; info kirim</text>
+      <rect y="120" width="20" height="20" rx="6" fill="#fef3c7" stroke="#f59e0b"/><text x="32" y="135">Uji scan QRIS nominal kecil</text>
+      <rect y="160" width="20" height="20" rx="6" fill="#fef3c7" stroke="#f59e0b"/><text x="32" y="175">Balas WA dalam 10 menit</text>
+      <rect y="200" width="20" height="20" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/><text x="32" y="215">Evaluasi produk terlaris mingguan</text>
+    </g>
+    <text x="526" y="408" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#94a3b8">65</text>
+  </g>
+</svg>

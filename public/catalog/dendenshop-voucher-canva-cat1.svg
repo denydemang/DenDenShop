@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#ecfdf5"/>
+  <rect x="44" y="42" width="712" height="516" rx="22" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <text x="80" y="94" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#047857" letter-spacing="1.2">KATALOG 01 | FITUR UTAMA CANVA PRO (30 HARI)</text>
+  <text x="80" y="128" font-family="system-ui, sans-serif" font-size="24" font-weight="800" fill="#111827">Semua Fitur Desain Premium Terbuka</text>
+  <g transform="translate(80,168)" font-family="system-ui, sans-serif">
+    <rect width="308" height="106" rx="16" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="24" y="40" font-size="16" font-weight="800" fill="#0f766e">Hapus Background 1 Klik</text>
+    <text x="24" y="68" font-size="12" fill="#115e59">Rapikan foto produk UMKM secara</text>
+    <text x="24" y="86" font-size="12" fill="#115e59">instan tanpa software tambahan.</text>
+
+    <rect x="332" width="308" height="106" rx="16" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="356" y="40" font-size="16" font-weight="800" fill="#0f766e">Magic Resize &amp; Ekspor PNG</text>
+    <text x="356" y="68" font-size="12" fill="#115e59">Ubah rasio IG Feed, Story, dan</text>
+    <text x="356" y="86" font-size="12" fill="#115e59">ekspor transparan resolusi tinggi.</text>
+
+    <rect y="128" width="308" height="106" rx="16" fill="#faf9f6" stroke="#e5e7eb"/>
+    <text x="24" y="168" font-size="16" font-weight="800" fill="#111827">Jutaan Elemen &amp; Font Pro</text>
+    <text x="24" y="196" font-size="12" fill="#52525b">Akses foto stok, ikon vektor,</text>
+    <text x="24" y="214" font-size="12" fill="#52525b">dan tipografi komersial siap pakai.</text>
+
+    <rect x="332" y="128" width="308" height="106" rx="16" fill="#faf9f6" stroke="#e5e7eb"/>
+    <text x="356" y="168" font-size="16" font-weight="800" fill="#111827">Brand Kit &amp; Template Tim</text>
+    <text x="356" y="196" font-size="12" fill="#52525b">Simpan palet warna dan logo toko</text>
+    <text x="356" y="214" font-size="12" fill="#52525b">agar seluruh konten konsisten.</text>
+  </g>
+  <rect x="80" y="438" width="640" height="82" rx="16" fill="#065f46"/>
+  <text x="112" y="476" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="#ffffff">Aktivasi ke Email Pribadi Anda | Tanpa Berbagi Password Akun</text>
+  <text x="112" y="499" font-family="system-ui, sans-serif" font-size="12" fill="#a7f3d0">Tuliskan email Canva pada kolom catatan saat checkout agar proses lebih cepat.</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#f1f5f9"/>
+  <text x="48" y="64" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f766e" letter-spacing="1.2">KATALOG 01 | CONTOH GRID 6 SLIDE</text>
+  <text x="48" y="96" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#111827">Ragam Layout Siap Edit (16:9)</text>
+  <!-- 3x2 Slide Grid -->
+  <g transform="translate(48,124)">
+    <rect width="224" height="140" rx="12" fill="#111827"/><text x="20" y="36" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#5eead4">01 | COVER</text><text x="20" y="68" font-family="system-ui, sans-serif" font-size="18" font-weight="800" fill="#ffffff">Judul Proyek</text><rect x="20" y="88" width="90" height="8" rx="4" fill="#475569"/>
+    <rect x="240" width="224" height="140" rx="12" fill="#ffffff" stroke="#e2e8f0"/><text x="260" y="36" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f766e">02 | PROBLEM</text><rect x="260" y="54" width="86" height="64" rx="8" fill="#f8fafc"/><rect x="358" y="54" width="86" height="64" rx="8" fill="#f0fdfa"/>
+    <rect x="480" width="224" height="140" rx="12" fill="#0f766e"/><text x="500" y="36" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#ccfbf1">03 | METRIK</text><text x="500" y="86" font-family="ui-monospace, monospace" font-size="28" font-weight="800" fill="#ffffff">+340%</text><text x="500" y="108" font-family="system-ui, sans-serif" font-size="10" fill="#99f6e4">Pertumbuhan YoY</text>
+
+    <rect y="158" width="224" height="140" rx="12" fill="#ffffff" stroke="#e2e8f0"/><text x="20" y="194" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f766e">04 | GRAFIK</text><rect x="24" y="236" width="24" height="44" rx="4" fill="#cbd5e1"/><rect x="58" y="220" width="24" height="60" rx="4" fill="#0f766e"/><rect x="92" y="206" width="24" height="74" rx="4" fill="#0d9488"/><rect x="126" y="228" width="24" height="52" rx="4" fill="#cbd5e1"/><rect x="160" y="194" width="24" height="86" rx="4" fill="#111827"/>
+    <rect x="240" y="158" width="224" height="140" rx="12" fill="#faf9f6" stroke="#cbd5e1"/><text x="260" y="194" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#475569">05 | ROADMAP</text><line x1="260" y1="240" x2="444" y2="240" stroke="#0f766e" stroke-width="2"/><circle cx="280" cy="240" r="7" fill="#0f766e"/><circle cx="352" cy="240" r="7" fill="#0f766e"/><circle cx="424" cy="240" r="7" fill="#f59e0b"/>
+    <rect x="480" y="158" width="224" height="140" rx="12" fill="#ffffff" stroke="#e2e8f0"/><text x="500" y="194" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f766e">06 | PAKET HARGA</text><rect x="500" y="210" width="54" height="68" rx="6" fill="#f8fafc" stroke="#e2e8f0"/><rect x="565" y="204" width="54" height="74" rx="6" fill="#0f766e"/><rect x="630" y="210" width="54" height="68" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  </g>
+  <rect x="48" y="454" width="704" height="96" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="76" y="494" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="#111827">40+ slide terorganisir: Cover, Profil Tim, Riset Pasar, Solusi, Model Bisnis, Harga, Timeline, Penutup</text>
+  <text x="76" y="520" font-family="system-ui, sans-serif" font-size="12" fill="#64748b">Ganti warna brand &amp; font sekali klik lewat Master Slide / Styles.</text>
+</svg>

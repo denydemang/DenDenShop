@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#0f172a"/>
+  <text x="52" y="64" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#5eead4" letter-spacing="1.2">KATALOG 01 | STRUKTUR SOURCE CODE &amp; KOMPONEN</text>
+  <text x="52" y="98" font-family="system-ui, sans-serif" font-size="24" font-weight="800" fill="#f8fafc">Arsitektur Modular Next.js + Tailwind</text>
+  <!-- Left Tree Panel -->
+  <rect x="52" y="128" width="276" height="416" rx="16" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="12" fill="#e2e8f0">
+    <text x="76" y="168" fill="#5eead4" font-weight="700">src/</text>
+    <text x="96" y="196">app/</text>
+    <text x="116" y="222" fill="#94a3b8">layout.tsx</text>
+    <text x="116" y="248" fill="#94a3b8">page.tsx</text>
+    <text x="116" y="274" fill="#94a3b8">globals.css</text>
+    <text x="96" y="304">components/</text>
+    <text x="116" y="330" fill="#fde68a">HeroSection.tsx</text>
+    <text x="116" y="356" fill="#fde68a">CatalogGrid.tsx</text>
+    <text x="116" y="382" fill="#fde68a">TestimonialList.tsx</text>
+    <text x="116" y="408" fill="#fde68a">FaqAccordion.tsx</text>
+    <text x="116" y="434" fill="#fde68a">WhatsAppCta.tsx</text>
+    <text x="96" y="464">data/</text>
+    <text x="116" y="490" fill="#38bdf8">products.ts</text>
+    <text x="76" y="520" fill="#5eead4" font-weight="700">Dockerfile</text>
+  </g>
+  <!-- Right Preview Feature Cards -->
+  <g transform="translate(352,128)">
+    <rect width="396" height="126" rx="16" fill="#1e293b" stroke="#334155"/>
+    <text x="26" y="38" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#5eead4">MOBILE-FIRST RESPONSIF</text>
+    <text x="26" y="66" font-family="system-ui, sans-serif" font-size="18" font-weight="800" fill="#ffffff">Tampilan Rapi 375px - 1440px</text>
+    <text x="26" y="94" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Dioptimalkan untuk pembeli yang datang dari Instagram &amp; WhatsApp.</text>
+
+    <rect y="146" width="396" height="126" rx="16" fill="#1e293b" stroke="#334155"/>
+    <text x="26" y="184" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#fde68a">EDIT DATA SATU FILE</text>
+    <text x="26" y="212" font-family="system-ui, sans-serif" font-size="18" font-weight="800" fill="#ffffff">Ganti Produk, Harga &amp; Nomor WA</text>
+    <text x="26" y="240" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Cukup ubah src/data/products.ts tanpa sentuh logika tampilan.</text>
+
+    <rect y="292" width="396" height="124" rx="16" fill="#0f766e"/>
+    <text x="26" y="330" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#ccfbf1">SIAP DEPLOY</text>
+    <text x="26" y="358" font-family="system-ui, sans-serif" font-size="18" font-weight="800" fill="#ffffff">Docker, VPS, atau Node Server</text>
+    <text x="26" y="386" font-family="system-ui, sans-serif" font-size="12" fill="#99f6e4">Sudah termasuk Dockerfile production &amp; panduan instalasi singkat.</text>
+  </g>
+</svg>

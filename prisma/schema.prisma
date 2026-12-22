@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid()) @db.VarChar(64)
+  email        String   @unique @db.VarChar(191)
+  name         String   @db.VarChar(120)
+  passwordHash String   @db.VarChar(255)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Category {
+  id        String    @id @default(cuid()) @db.VarChar(64)
+  name      String    @db.VarChar(100)
+  slug      String    @unique @db.VarChar(120)
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  products  Product[]
+}
+
+model Product {
+  id            String      @id @default(cuid()) @db.VarChar(64)
+  categoryId    String?     @db.VarChar(64)
+  category      Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  title         String      @db.VarChar(191)
+  slug          String      @unique @db.VarChar(191)
+  description   String      @db.MediumText
+  price         Int
+  imageUrl      String?     @db.Text
+  galleryImages String      @db.MediumText
+  catalogVideos String      @db.MediumText
+  stock         Int?
+  isActive      Boolean     @default(true)
+  isFeatured    Boolean     @default(false)
+  deliveryInfo  String?     @db.Text
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  orderItems    OrderItem[]
+
+  @@index([categoryId])
+  @@index([isActive, isFeatured])
+}
+
+model Order {
+  id            String      @id @default(cuid()) @db.VarChar(64)
+  invoiceCode   String      @unique @db.VarChar(64)
+  customerName  String      @db.VarChar(120)
+  customerPhone String      @db.VarChar(32)
+  customerEmail String?     @db.VarChar(191)
+  customerNote  String?     @db.Text
+  subtotal      Int
+  totalAmount   Int
+  qrisPayload   String      @db.MediumText
+  status        String      @default("PENDING") @db.VarChar(32)
+  stockRestored Boolean     @default(false)
+  expiresAt     DateTime
+  confirmedAt   DateTime?
+  paidAt        DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  items         OrderItem[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id           String   @id @default(cuid()) @db.VarChar(64)
+  orderId      String   @db.VarChar(64)
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String?  @db.VarChar(64)
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productTitle String   @db.VarChar(191)
+  unitPrice    Int
+  qty          Int
+  lineTotal    Int
+  stockTracked Boolean  @default(false)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model StoreSetting {
+  id                 String   @id @default("default") @db.VarChar(32)
+  storeName          String   @default("DenDenShop") @db.VarChar(120)
+  tagline            String   @db.VarChar(255)
+  adminWhatsapp      String   @default("6281234567890") @db.VarChar(32)
+  qrisStaticString   String   @db.MediumText
+  orderExpiryMinutes Int      @default(60)
+  waMessageTemplate  String   @db.Text
+  announcementText   String   @db.VarChar(255)
+  updatedAt          DateTime @updatedAt
+}

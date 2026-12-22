@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+data
+prisma/data
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+npm-debug.log*
+.DS_Store
+tests

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#f0fdfa"/>
+  <rect x="44" y="40" width="712" height="520" rx="22" fill="#ffffff" stroke="#ccfbf1" stroke-width="1.5"/>
+  <text x="80" y="92" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f766e" letter-spacing="1.2">KATALOG 02 | TARGET TABUNGAN &amp; TAGIHAN RUTIN</text>
+  <text x="80" y="126" font-family="system-ui, sans-serif" font-size="24" font-weight="800" fill="#111827">Pantau Progres Tujuan Keuangan</text>
+  <!-- 3 Goal Cards -->
+  <g font-family="system-ui, sans-serif">
+    <rect x="80" y="158" width="200" height="172" rx="16" fill="#faf9f6" stroke="#e5e7eb"/>
+    <text x="100" y="190" font-size="13" font-weight="700" fill="#111827">Dana Darurat</text>
+    <text x="100" y="218" font-family="ui-monospace, monospace" font-size="18" font-weight="800" fill="#0f766e">Rp 18 Jt</text>
+    <text x="100" y="238" font-size="11" fill="#64748b">Target: Rp 25 Juta</text>
+    <rect x="100" y="262" width="160" height="12" rx="6" fill="#e2e8f0"/>
+    <rect x="100" y="262" width="115" height="12" rx="6" fill="#0f766e"/>
+    <text x="100" y="298" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0f766e">72% Tercapai</text>
+
+    <rect x="300" y="158" width="200" height="172" rx="16" fill="#faf9f6" stroke="#e5e7eb"/>
+    <text x="320" y="190" font-size="13" font-weight="700" fill="#111827">Upgrade Laptop</text>
+    <text x="320" y="218" font-family="ui-monospace, monospace" font-size="18" font-weight="800" fill="#0f766e">Rp 11,5 Jt</text>
+    <text x="320" y="238" font-size="11" fill="#64748b">Target: Rp 18 Juta</text>
+    <rect x="320" y="262" width="160" height="12" rx="6" fill="#e2e8f0"/>
+    <rect x="320" y="262" width="102" height="12" rx="6" fill="#0d9488"/>
+    <text x="320" y="298" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0d9488">64% Tercapai</text>
+
+    <rect x="520" y="158" width="200" height="172" rx="16" fill="#faf9f6" stroke="#e5e7eb"/>
+    <text x="540" y="190" font-size="13" font-weight="700" fill="#111827">Liburan Keluarga</text>
+    <text x="540" y="218" font-family="ui-monospace, monospace" font-size="18" font-weight="800" fill="#b45309">Rp 4,5 Jt</text>
+    <text x="540" y="238" font-size="11" fill="#64748b">Target: Rp 10 Juta</text>
+    <rect x="540" y="262" width="160" height="12" rx="6" fill="#e2e8f0"/>
+    <rect x="540" y="262" width="72" height="12" rx="6" fill="#f59e0b"/>
+    <text x="540" y="298" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#b45309">45% Tercapai</text>
+  </g>
+  <!-- Mobile + Panduan Callout -->
+  <rect x="80" y="358" width="640" height="164" rx="18" fill="#111827"/>
+  <text x="114" y="406" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#5eead4" letter-spacing="1">TERMASUK PANDUAN PENGGUNAAN</text>
+  <text x="114" y="438" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#ffffff">Kompatibel Desktop, Tablet &amp; HP</text>
+  <text x="114" y="468" font-family="system-ui, sans-serif" font-size="13" fill="#cbd5e1">Cukup klik duplikasi ke akun Notion gratis Anda. Semua formula &amp; relasi siap jalan.</text>
+  <rect x="556" y="394" width="128" height="90" rx="14" fill="#0f766e"/>
+  <text x="620" y="434" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="800" fill="#ffffff">100%</text>
+  <text x="620" y="458" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#ccfbf1">Bahasa Indonesia</text>
+</svg>

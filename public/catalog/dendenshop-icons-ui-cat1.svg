@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#faf9f6"/>
+  <rect x="44" y="40" width="712" height="520" rx="22" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+  <text x="80" y="92" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f766e" letter-spacing="1.2">KATALOG 01 | SPEC SHEET &amp; KOLEKSI IKON</text>
+  <text x="80" y="126" font-family="system-ui, sans-serif" font-size="24" font-weight="800" fill="#111827">250+ Aset Vektor Grid 24px Konsisten</text>
+  <g transform="translate(80,162)" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Row 1 -->
+    <rect x="0" y="0" width="112" height="96" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+    <path d="M44 40h24l-2 24H46l-2-24z"/><path d="M50 40v-5a6 6 0 0 1 12 0v5"/>
+    <rect x="132" y="0" width="112" height="96" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+    <circle cx="188" cy="48" r="18"/><path d="M188 38v10l7 5"/>
+    <rect x="264" y="0" width="112" height="96" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="302" y="34" width="36" height="28" rx="4"/><path d="M302 38l18 14 18-14"/>
+    <rect x="396" y="0" width="112" height="96" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+    <path d="M434 62V44M452 62V34M470 62V50"/>
+    <rect x="528" y="0" width="112" height="96" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+    <path d="M584 30l16 7v11c0 10-7 17-16 20-9-3-16-10-16-20V37l16-7z"/>
+    <!-- Row 2 -->
+    <rect x="0" y="116" width="112" height="96" rx="14" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2"/>
+    <polygon points="56,144 38,166 56,166 52,188 74,162 56,162"/>
+    <rect x="132" y="116" width="112" height="96" rx="14" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2"/>
+    <path d="M188 146l22 10-22 10-22-10 22-10z"/><path d="M166 168l22 10 22-10"/>
+    <rect x="264" y="116" width="112" height="96" rx="14" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2"/>
+    <rect x="302" y="146" width="36" height="36" rx="6"/><path d="M302 158h36M314 140v12M326 140v12"/>
+    <rect x="396" y="116" width="112" height="96" rx="14" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2"/>
+    <circle cx="448" cy="160" r="12"/><path d="M457 169l11 11"/>
+    <rect x="528" y="116" width="112" height="96" rx="14" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2"/>
+    <path d="M566 176l12-12 8 8 16-18"/><path d="M590 154h12v12"/>
+  </g>
+  <rect x="80" y="408" width="640" height="114" rx="18" fill="#111827"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="114" y="454" font-size="18" font-weight="800" fill="#ffffff">Kategori Ikon:</text>
+    <text x="114" y="482" font-size="13" fill="#cbd5e1">E-Commerce | Finansial | Navigasi | Komunikasi | Statistik | Keamanan</text>
+    <rect x="546" y="438" width="142" height="52" rx="12" fill="#0f766e"/>
+    <text x="617" y="469" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="800" fill="#ffffff">SVG &amp; PNG</text>
+  </g>
+</svg>
