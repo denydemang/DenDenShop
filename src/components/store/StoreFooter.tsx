@@ -57,7 +57,7 @@ export function StoreFooter({
 
         <div className="flex flex-col items-center justify-between gap-3 border-t border-zinc-100 pt-4 text-xs text-zinc-500 sm:flex-row">
           <p>
-            © {year} {storeName}. Build by konoha
+            © {year} {storeName}
           </p>
           <div className="flex items-center gap-4">
             <Link href="/" className="font-medium text-zinc-600 hover:text-teal-700">
@@ -74,9 +74,6 @@ export function StoreFooter({
             >
               Kontak Admin
             </a>
-            <Link href="/admin/login" className="text-zinc-400 hover:text-zinc-700">
-              Panel Admin
-            </Link>
           </div>
         </div>
       </div>

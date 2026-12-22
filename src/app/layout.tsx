@@ -20,7 +20,6 @@ export const metadata: Metadata = {
   title: "DenDenShop | Toko Produk Digital & QRIS Instan",
   description:
     "Katalog produk digital siap pakai dengan pembayaran QRIS dinamis nominal pas dan konfirmasi langsung ke WhatsApp admin.",
-  generator: "Build by konoha",
 };
 
 export default function RootLayout({
