@@ -12,7 +12,7 @@ services:
     read_only: true
     pids_limit: 200
     tmpfs:
-      - /tmp:size=64m,noexec,nosuid,nodev
+      - /tmp:size=128m,noexec,nosuid,nodev
       - /app/.next/cache:size=64m,noexec,nosuid,nodev
     extra_hosts:
       - "host.docker.internal:host-gateway"

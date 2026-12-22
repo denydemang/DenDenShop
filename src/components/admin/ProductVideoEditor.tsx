@@ -29,6 +29,7 @@ export function ProductVideoEditor({
   onError: (message: string | null) => void;
 }) {
   const [urlInput, setUrlInput] = useState("");
+  const [compressNote, setCompressNote] = useState<string | null>(null);
 
   async function handleUpload(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -47,6 +48,14 @@ export function ProductVideoEditor({
       const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
       const json = await res.json();
       if (!res.ok) return onError(json.error || "Gagal upload video.");
+      const stat = Array.isArray(json.stats) ? json.stats[0] : null;
+      if (stat?.compressed) {
+        const origMb = (stat.originalBytes / (1024 * 1024)).toFixed(2);
+        const finalMb = (stat.finalBytes / (1024 * 1024)).toFixed(2);
+        setCompressNote(`Video dikompresi otomatis: ${origMb} MB → ${finalMb} MB (MP4 H.264).`);
+      } else {
+        setCompressNote("Video sudah <= 2 MB, disimpan utuh tanpa re-encode.");
+      }
       onVideosChange(Array.from(new Set([...catalogVideos, json.url])).slice(0, MAX_CATALOG_VIDEOS));
     } catch {
       onError("Upload video gagal. Pastikan ukuran maksimal 20 MB.");
@@ -102,8 +111,14 @@ export function ProductVideoEditor({
       </div>
 
       <p className="text-[11px] text-zinc-500">
-        Gunakan MP4 (H.264 + AAC, maks. 20 MB) agar kompatibel di Safari, iOS, Chrome, Firefox, dan Edge. Mendukung juga link YouTube &amp; Vimeo.
+        Upload MP4/WebM (input maks. 20 MB), otomatis dikompresi menjadi MP4 H.264 maks. 2 MB agar kompatibel di Safari, iOS, Chrome, Firefox, dan Edge. Mendukung juga link YouTube &amp; Vimeo.
       </p>
+
+      {compressNote && (
+        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-medium text-emerald-800">
+          {compressNote}
+        </p>
+      )}
 
       <div className="flex gap-2">
         <input

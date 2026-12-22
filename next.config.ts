@@ -39,6 +39,7 @@ if (process.env.FORCE_HSTS === "true") {
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  serverExternalPackages: ["sharp"],
   images: {
     unoptimized: true,
   },

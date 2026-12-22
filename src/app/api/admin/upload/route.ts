@@ -3,6 +3,11 @@ import path from "node:path";
 import { writeFile } from "node:fs/promises";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
+import {
+  compressImageToLimit,
+  compressVideoToLimit,
+  MediaCompressionError,
+} from "@/lib/media-compress";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { assertSameOrigin, getClientIp } from "@/lib/security";
 import {
@@ -15,7 +20,17 @@ import {
   MAX_VIDEO_UPLOAD_BYTES,
 } from "@/lib/uploads";
 
-async function saveUploadedFile(file: File, uploadDir: string): Promise<string> {
+interface SavedUploadStat {
+  url: string;
+  originalBytes: number;
+  finalBytes: number;
+  compressed: boolean;
+  mode: string;
+  width?: number;
+  height?: number;
+}
+
+async function saveUploadedFile(file: File, uploadDir: string): Promise<SavedUploadStat> {
   const isImageMime = Boolean(ALLOWED_IMAGE_TYPES[file.type]);
   const isVideoMime = Boolean(ALLOWED_VIDEO_TYPES[file.type]);
 
@@ -27,31 +42,40 @@ async function saveUploadedFile(file: File, uploadDir: string): Promise<string> 
   if (file.size === 0 || file.size > maxBytes) {
     throw new Error(
       isVideoMime
-        ? "Ukuran video harus antara 1 byte hingga 20 MB per file."
-        : "Ukuran gambar harus antara 1 byte hingga 3 MB per file."
+        ? "Ukuran input video harus antara 1 byte hingga 20 MB per file."
+        : "Ukuran input gambar harus antara 1 byte hingga 10 MB per file."
     );
   }
 
-  const buffer = Buffer.from(await file.arrayBuffer());
-  let safeExt: string;
+  const rawBuffer = Buffer.from(await file.arrayBuffer());
+  let processed;
 
   if (isVideoMime) {
-    const detectedVideo = detectVideoTypeFromBytes(buffer);
+    const detectedVideo = detectVideoTypeFromBytes(rawBuffer);
     if (!detectedVideo || detectedVideo !== file.type) {
       throw new Error("Isi file tidak cocok dengan format video MP4/WebM yang valid.");
     }
-    safeExt = ALLOWED_VIDEO_TYPES[detectedVideo];
+    processed = await compressVideoToLimit(rawBuffer, detectedVideo);
   } else {
-    const detectedImage = detectImageTypeFromBytes(buffer);
+    const detectedImage = detectImageTypeFromBytes(rawBuffer);
     if (!detectedImage || detectedImage !== file.type) {
       throw new Error("Isi file tidak cocok dengan format gambar yang diizinkan.");
     }
-    safeExt = ALLOWED_IMAGE_TYPES[detectedImage];
+    processed = await compressImageToLimit(rawBuffer, detectedImage);
   }
 
-  const filename = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}.${safeExt}`;
-  await writeFile(path.join(uploadDir, filename), buffer);
-  return `/api/uploads/${filename}`;
+  const filename = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}.${processed.ext}`;
+  await writeFile(path.join(uploadDir, filename), processed.buffer);
+
+  return {
+    url: `/api/uploads/${filename}`,
+    originalBytes: processed.originalBytes,
+    finalBytes: processed.finalBytes,
+    compressed: processed.compressed,
+    mode: processed.mode,
+    width: processed.width,
+    height: processed.height,
+  };
 }
 
 export async function POST(req: NextRequest) {
@@ -89,22 +113,25 @@ export async function POST(req: NextRequest) {
   }
 
   const uploadDir = await ensureUploadDir();
-  const urls: string[] = [];
+  const results: SavedUploadStat[] = [];
 
   try {
     for (const file of collected) {
-      urls.push(await saveUploadedFile(file, uploadDir));
+      results.push(await saveUploadedFile(file, uploadDir));
     }
   } catch (err) {
+    const status = err instanceof MediaCompressionError ? err.status : 400;
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Gagal menyimpan file." },
-      { status: 400 }
+      { status }
     );
   }
 
+  const urls = results.map((item) => item.url);
   return NextResponse.json({
     url: urls[0],
     urls,
     filename: path.basename(urls[0]),
+    stats: results,
   });
 }

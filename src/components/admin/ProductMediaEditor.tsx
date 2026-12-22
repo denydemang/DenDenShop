@@ -13,6 +13,28 @@ import {
 import { MAX_GALLERY_IMAGES } from "@/lib/products";
 import { ProductVideoEditor } from "./ProductVideoEditor";
 
+interface UploadStat {
+  originalBytes: number;
+  finalBytes: number;
+  compressed: boolean;
+  mode: string;
+}
+
+function formatByteSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+function summarizeUploadStats(stats: UploadStat[] | undefined): string | null {
+  if (!Array.isArray(stats) || stats.length === 0) return null;
+  const compressed = stats.filter((s) => s.compressed);
+  if (compressed.length === 0) return "File sudah di bawah batas, disimpan utuh tanpa re-encode.";
+  const totalOrig = compressed.reduce((sum, s) => sum + s.originalBytes, 0);
+  const totalFinal = compressed.reduce((sum, s) => sum + s.finalBytes, 0);
+  const label = compressed.length === 1 ? "1 gambar" : `${compressed.length} gambar`;
+  return `${label} dikompresi otomatis: ${formatByteSize(totalOrig)} → ${formatByteSize(totalFinal)}.`;
+}
+
 export function ProductMediaEditor({
   imageUrl,
   galleryImages,
@@ -35,6 +57,7 @@ export function ProductMediaEditor({
   onError: (message: string | null) => void;
 }) {
   const [catalogUrlInput, setCatalogUrlInput] = useState("");
+  const [compressNote, setCompressNote] = useState<string | null>(null);
 
   async function handleThumbnailUpload(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -47,6 +70,7 @@ export function ProductMediaEditor({
       const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
       const json = await res.json();
       if (!res.ok) return onError(json.error || "Gagal upload thumbnail.");
+      setCompressNote(summarizeUploadStats(json.stats));
       onThumbnailChange(json.url);
     } catch {
       onError("Upload thumbnail gagal. Coba lagi.");
@@ -77,6 +101,7 @@ export function ProductMediaEditor({
       const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
       const json = await res.json();
       if (!res.ok) return onError(json.error || "Gagal upload gambar katalog.");
+      setCompressNote(summarizeUploadStats(json.stats));
       const added: string[] = Array.isArray(json.urls) ? json.urls : [json.url];
       const merged = Array.from(new Set([...galleryImages, ...added])).slice(
         0,
@@ -127,10 +152,21 @@ export function ProductMediaEditor({
 
   return (
     <div className="space-y-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4">
-      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-zinc-700">
-        <ImageIcon className="h-4 w-4 text-teal-700" weight="bold" />
-        <span>Media Produk (Thumbnail &amp; Katalog)</span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-zinc-700">
+          <ImageIcon className="h-4 w-4 text-teal-700" weight="bold" />
+          <span>Media Produk (Thumbnail &amp; Katalog)</span>
+        </div>
+        <span className="text-[11px] font-medium text-zinc-500">
+          Otomatis kompres: gambar maks. 300 KB · video maks. 2 MB
+        </span>
       </div>
+
+      {compressNote && (
+        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-medium text-emerald-800">
+          {compressNote}
+        </p>
+      )}
 
       {/* Thumbnail section */}
       <div className="space-y-2 rounded-xl border border-zinc-200 bg-white p-3.5">
