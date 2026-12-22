@@ -29,6 +29,7 @@ export interface PublicCategory {
   id: string;
   name: string;
   slug: string;
+  tagline: string;
   sortOrder: number;
 }
 

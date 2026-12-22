@@ -42,6 +42,16 @@ export function CatalogClient({
     return map;
   }, [initialProducts]);
 
+  const activeCategory = useMemo(
+    () => categories.find((cat) => cat.slug === selectedCategory) ?? null,
+    [categories, selectedCategory]
+  );
+
+  const taggedCategories = useMemo(
+    () => categories.filter((cat) => cat.tagline.trim().length > 0),
+    [categories]
+  );
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = initialProducts.filter((product) => {
@@ -192,6 +202,66 @@ export function CatalogClient({
           </div>
         </div>
       </div>
+
+      {/* Category Tagline Strip */}
+      <AnimatePresence mode="wait">
+        {activeCategory ? (
+          <motion.div
+            key={`cat-banner-${activeCategory.slug}`}
+            initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.2 }}
+            className="flex flex-col gap-2 rounded-2xl border border-teal-200/80 bg-teal-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div>
+              <h2 className="text-base font-extrabold text-zinc-900">
+                {activeCategory.name}
+              </h2>
+              {activeCategory.tagline && (
+                <p className="mt-0.5 text-sm text-zinc-600">
+                  {activeCategory.tagline}
+                </p>
+              )}
+            </div>
+            <span className="inline-flex w-fit shrink-0 items-center rounded-full border border-teal-200 bg-white px-3 py-1 font-mono text-xs font-semibold text-teal-800 tabular-nums">
+              {countBySlug.get(activeCategory.slug) ?? 0} produk
+            </span>
+          </motion.div>
+        ) : (
+          taggedCategories.length > 0 && (
+            <motion.div
+              key="cat-tagline-grid"
+              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.2 }}
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {taggedCategories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.slug)}
+                  className="group rounded-2xl border border-zinc-200/90 bg-white p-4 text-left shadow-xs transition-colors hover:border-teal-300 hover:bg-teal-50/40"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-zinc-900 group-hover:text-teal-800">
+                      {cat.name}
+                    </span>
+                    <span className="font-mono text-[11px] font-semibold text-zinc-400 tabular-nums">
+                      {countBySlug.get(cat.slug) ?? 0}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                    {cat.tagline}
+                  </p>
+                </button>
+              ))}
+            </motion.div>
+          )
+        )}
+      </AnimatePresence>
 
       {/* Live Result Counter */}
       <div className="flex items-center justify-between text-xs text-zinc-500">

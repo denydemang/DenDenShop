@@ -45,6 +45,7 @@ export async function PATCH(
     data: {
       name: parsed.data.name,
       slug: nextSlug,
+      tagline: parsed.data.tagline,
       sortOrder: parsed.data.sortOrder,
     },
   });

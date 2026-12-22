@@ -12,7 +12,7 @@ export default async function AdminProductsPage() {
     }),
     prisma.category.findMany({
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { id: true, name: true, slug: true, sortOrder: true },
+      select: { id: true, name: true, slug: true, tagline: true, sortOrder: true },
     }),
   ]);
 

@@ -16,10 +16,30 @@ export const DEFAULT_WA_TEMPLATE = [
 ].join("\n");
 
 export const SAMPLE_CATEGORIES = [
-  { name: "Template", slug: "template", sortOrder: 1 },
-  { name: "E-Book & Panduan", slug: "ebook-panduan", sortOrder: 2 },
-  { name: "Source Code", slug: "source-code", sortOrder: 3 },
-  { name: "Voucher & Lisensi", slug: "voucher-lisensi", sortOrder: 4 },
+  {
+    name: "Template",
+    slug: "template",
+    tagline: "Template siap edit untuk kerja, bisnis, dan konten lebih cepat.",
+    sortOrder: 1,
+  },
+  {
+    name: "E-Book & Panduan",
+    slug: "ebook-panduan",
+    tagline: "Panduan praktis langkah demi langkah langsung siap dipraktikkan.",
+    sortOrder: 2,
+  },
+  {
+    name: "Source Code",
+    slug: "source-code",
+    tagline: "Kode bersih dan responsif, siap dikembangkan atau langsung deploy.",
+    sortOrder: 3,
+  },
+  {
+    name: "Voucher & Lisensi",
+    slug: "voucher-lisensi",
+    tagline: "Akses resmi dan lisensi pilihan dengan proses aktivasi cepat.",
+    sortOrder: 4,
+  },
 ];
 
 export const SAMPLE_PRODUCTS = [

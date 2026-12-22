@@ -11,7 +11,7 @@ export default async function HomePage() {
     getPublicStoreSettings(),
     prisma.category.findMany({
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { id: true, name: true, slug: true, sortOrder: true },
+      select: { id: true, name: true, slug: true, tagline: true, sortOrder: true },
     }),
     prisma.product.findMany({
       where: { isActive: true },

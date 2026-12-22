@@ -47,6 +47,7 @@ export async function POST(req: NextRequest) {
     data: {
       name: parsed.data.name,
       slug,
+      tagline: parsed.data.tagline,
       sortOrder: parsed.data.sortOrder,
     },
   });

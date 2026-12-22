@@ -16,6 +16,7 @@ export const loginSchema = z.object({
 export const categorySchema = z.object({
   name: z.string().trim().min(2, "Nama kategori minimal 2 karakter.").max(60),
   slug: z.string().trim().max(80).optional(),
+  tagline: z.string().trim().max(160, "Tagline maksimal 160 karakter.").default(""),
   sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
 });
 

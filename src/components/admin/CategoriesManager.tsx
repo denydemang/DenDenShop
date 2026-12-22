@@ -7,6 +7,7 @@ interface CategoryRow {
   id: string;
   name: string;
   slug: string;
+  tagline: string;
   sortOrder: number;
   _count: { products: number };
 }
@@ -18,6 +19,7 @@ export function CategoriesManager({
 }) {
   const [categories, setCategories] = useState<CategoryRow[]>(initialCategories);
   const [name, setName] = useState("");
+  const [tagline, setTagline] = useState("");
   const [sortOrder, setSortOrder] = useState("0");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -26,6 +28,7 @@ export function CategoriesManager({
   function startEdit(cat: CategoryRow) {
     setEditingId(cat.id);
     setName(cat.name);
+    setTagline(cat.tagline || "");
     setSortOrder(String(cat.sortOrder));
     setError(null);
   }
@@ -33,6 +36,7 @@ export function CategoriesManager({
   function resetForm() {
     setEditingId(null);
     setName("");
+    setTagline("");
     setSortOrder("0");
     setError(null);
   }
@@ -48,7 +52,7 @@ export function CategoriesManager({
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, sortOrder: Number(sortOrder) }),
+        body: JSON.stringify({ name, tagline, sortOrder: Number(sortOrder) }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -100,53 +104,69 @@ export function CategoriesManager({
 
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:flex-row sm:items-end"
+        className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs"
       >
-        <div className="flex-1">
-          <label htmlFor="categoryName" className="mb-1 block text-xs font-semibold text-zinc-700">
-            Nama Kategori
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="flex-1">
+            <label htmlFor="categoryName" className="mb-1 block text-xs font-semibold text-zinc-700">
+              Nama Kategori
+            </label>
+            <input
+              id="categoryName"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Contoh: Template, E-Book, Lisensi"
+              className="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm focus:border-teal-600 focus:outline-none"
+            />
+          </div>
+          <div className="w-full sm:w-28">
+            <label htmlFor="categorySortOrder" className="mb-1 block text-xs font-semibold text-zinc-700">
+              Urutan
+            </label>
+            <input
+              id="categorySortOrder"
+              type="number"
+              min={0}
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+              className="w-full rounded-xl border border-zinc-200 px-3.5 py-2 font-mono text-sm focus:border-teal-600 focus:outline-none"
+            />
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+            >
+              <Plus className="h-4 w-4" weight="bold" />
+              {editingId ? "Simpan" : "Tambah"}
+            </button>
+            {editingId && (
+              <button
+                type="button"
+                onClick={resetForm}
+                className="rounded-xl border border-zinc-200 px-3.5 py-2 text-sm font-semibold text-zinc-600 hover:bg-zinc-50"
+              >
+                Batal
+              </button>
+            )}
+          </div>
+        </div>
+        <div>
+          <label htmlFor="categoryTagline" className="mb-1 block text-xs font-semibold text-zinc-700">
+            Tagline Kategori <span className="font-normal text-zinc-400">(opsional, maks. 160 karakter)</span>
           </label>
           <input
-            id="categoryName"
+            id="categoryTagline"
             type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Contoh: Template, E-Book, Lisensi"
+            maxLength={160}
+            value={tagline}
+            onChange={(e) => setTagline(e.target.value)}
+            placeholder="Contoh: Template siap edit untuk kerja, bisnis, dan konten lebih cepat."
             className="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm focus:border-teal-600 focus:outline-none"
           />
-        </div>
-        <div className="w-full sm:w-28">
-          <label htmlFor="categorySortOrder" className="mb-1 block text-xs font-semibold text-zinc-700">
-            Urutan
-          </label>
-          <input
-            id="categorySortOrder"
-            type="number"
-            min={0}
-            value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value)}
-            className="w-full rounded-xl border border-zinc-200 px-3.5 py-2 font-mono text-sm focus:border-teal-600 focus:outline-none"
-          />
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
-          >
-            <Plus className="h-4 w-4" weight="bold" />
-            {editingId ? "Simpan" : "Tambah"}
-          </button>
-          {editingId && (
-            <button
-              type="button"
-              onClick={resetForm}
-              className="rounded-xl border border-zinc-200 px-3.5 py-2 text-sm font-semibold text-zinc-600 hover:bg-zinc-50"
-            >
-              Batal
-            </button>
-          )}
         </div>
       </form>
 
@@ -178,7 +198,12 @@ export function CategoriesManager({
             ) : (
               categories.map((cat) => (
                 <tr key={cat.id} className="hover:bg-zinc-50/70">
-                  <td className="px-4 py-3 font-semibold text-zinc-900">{cat.name}</td>
+                  <td className="px-4 py-3">
+                    <p className="font-semibold text-zinc-900">{cat.name}</p>
+                    <p className="mt-0.5 text-xs text-zinc-500">
+                      {cat.tagline || "Belum ada tagline"}
+                    </p>
+                  </td>
                   <td className="px-4 py-3 font-mono text-xs text-zinc-500">{cat.slug}</td>
                   <td className="px-4 py-3 text-center font-mono text-zinc-700">
                     {cat.sortOrder}
