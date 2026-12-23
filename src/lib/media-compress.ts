@@ -20,8 +20,15 @@ const FULL_RES_QUALITIES = [90, 82, 74, 66, 58, 50];
 const RESIZE_MAX_EDGES = [1920, 1600, 1280, 1080];
 const RESIZE_QUALITIES = [82, 72, 60, 48];
 const WEBP_EFFORT = 4;
-const VIDEO_MAX_EDGES: (number | null)[] = [null, 1280, 960, 854, 640];
-const VIDEO_TIMEOUT_MS = 60_000;
+const VIDEO_ATTEMPTS = [
+  { maxEdge: 1280, budgetRatio: 0.88 },
+  { maxEdge: 1080, budgetRatio: 0.82 },
+  { maxEdge: 960, budgetRatio: 0.76 },
+  { maxEdge: 854, budgetRatio: 0.7 },
+  { maxEdge: 640, budgetRatio: 0.65 },
+] as const;
+const VIDEO_MAX_FPS = 30;
+const VIDEO_TIMEOUT_MS = 90_000;
 
 export class MediaCompressionError extends Error {
   status: number;
@@ -183,7 +190,20 @@ interface ProbeResult {
   durationSec: number;
   width: number;
   height: number;
+  fps: number;
   hasAudio: boolean;
+}
+
+export function parseFrameRate(raw: string | undefined): number {
+  if (!raw) return 0;
+  const [numRaw, denRaw] = raw.split("/");
+  const num = Number(numRaw);
+  const den = denRaw === undefined ? 1 : Number(denRaw);
+  if (!Number.isFinite(num) || !Number.isFinite(den) || num <= 0 || den <= 0) {
+    return 0;
+  }
+  const fps = num / den;
+  return Number.isFinite(fps) && fps > 0 && fps <= 240 ? fps : 0;
 }
 
 function isMissingBinaryError(err: unknown): boolean {
@@ -205,7 +225,7 @@ async function probeVideo(filePath: string): Promise<ProbeResult> {
         "-protocol_whitelist",
         "file,pipe",
         "-show_entries",
-        "format=duration:stream=codec_type,width,height",
+        "format=duration:stream=codec_type,width,height,r_frame_rate,avg_frame_rate",
         "-of",
         "json",
         filePath,
@@ -214,7 +234,13 @@ async function probeVideo(filePath: string): Promise<ProbeResult> {
     );
     const parsed = JSON.parse(stdout) as {
       format?: { duration?: string };
-      streams?: { codec_type?: string; width?: number; height?: number }[];
+      streams?: {
+        codec_type?: string;
+        width?: number;
+        height?: number;
+        r_frame_rate?: string;
+        avg_frame_rate?: string;
+      }[];
     };
     const durationSec = Number(parsed.format?.duration || "0");
     const videoStream = parsed.streams?.find((s) => s.codec_type === "video");
@@ -224,10 +250,14 @@ async function probeVideo(filePath: string): Promise<ProbeResult> {
       throw new MediaCompressionError("Metadata video tidak dapat dibaca.");
     }
 
+    const fps =
+      parseFrameRate(videoStream.avg_frame_rate) || parseFrameRate(videoStream.r_frame_rate);
+
     return {
       durationSec,
       width: Number(videoStream.width || 0),
       height: Number(videoStream.height || 0),
+      fps,
       hasAudio,
     };
   } catch (err) {
@@ -242,18 +272,25 @@ async function probeVideo(filePath: string): Promise<ProbeResult> {
   }
 }
 
-function buildFfmpegArgs(
+export function buildFfmpegArgs(
   inputPath: string,
   outputPath: string,
   plan: VideoBitratePlan,
-  maxEdge: number | null
+  maxEdge: number,
+  sourceFps = 0
 ): string[] {
-  const scaleFilter = maxEdge
-    ? `scale='if(gte(iw,ih),min(${maxEdge},iw),-2)':'if(lt(iw,ih),min(${maxEdge},ih),-2)':flags=lanczos`
-    : "scale=trunc(iw/2)*2:trunc(ih/2)*2";
+  const filters = [
+    `scale='if(gte(iw,ih),trunc(min(${maxEdge},iw)/2)*2,-2)':'if(lt(iw,ih),trunc(min(${maxEdge},ih)/2)*2,-2)':flags=lanczos`,
+  ];
+  if (sourceFps > VIDEO_MAX_FPS + 0.5) {
+    filters.push(`fps=${VIDEO_MAX_FPS}`);
+  }
 
   const args = [
     "-nostdin",
+    "-nostats",
+    "-loglevel",
+    "warning",
     "-y",
     "-protocol_whitelist",
     "file,pipe",
@@ -264,7 +301,7 @@ function buildFfmpegArgs(
     "-map",
     "0:a:0?",
     "-vf",
-    scaleFilter,
+    filters.join(","),
     "-c:v",
     "libx264",
     "-profile:v",
@@ -274,7 +311,7 @@ function buildFfmpegArgs(
     "-pix_fmt",
     "yuv420p",
     "-preset",
-    "medium",
+    "veryfast",
     "-b:v",
     `${plan.videoKbps}k`,
     "-maxrate",
@@ -343,15 +380,7 @@ export async function compressVideoToLimit(
       );
     }
 
-    const attempts = [
-      { maxEdge: VIDEO_MAX_EDGES[0], budgetRatio: 0.9 },
-      { maxEdge: VIDEO_MAX_EDGES[1], budgetRatio: 0.85 },
-      { maxEdge: VIDEO_MAX_EDGES[2], budgetRatio: 0.8 },
-      { maxEdge: VIDEO_MAX_EDGES[3], budgetRatio: 0.75 },
-      { maxEdge: VIDEO_MAX_EDGES[4], budgetRatio: 0.7 },
-    ];
-
-    for (const attempt of attempts) {
+    for (const attempt of VIDEO_ATTEMPTS) {
       const plan = computeVideoBitratePlan(
         info.durationSec,
         info.hasAudio,
@@ -359,10 +388,14 @@ export async function compressVideoToLimit(
       );
       if (!plan) break;
 
-      await execFileAsync("ffmpeg", buildFfmpegArgs(inputPath, outputPath, plan, attempt.maxEdge), {
-        timeout: VIDEO_TIMEOUT_MS,
-        maxBuffer: 4 * 1_024 * 1_024,
-      });
+      await execFileAsync(
+        "ffmpeg",
+        buildFfmpegArgs(inputPath, outputPath, plan, attempt.maxEdge, info.fps),
+        {
+          timeout: VIDEO_TIMEOUT_MS,
+          maxBuffer: 4 * 1_024 * 1_024,
+        }
+      );
 
       const outBuffer = await readFile(outputPath);
       if (outBuffer.length <= maxBytes && detectVideoTypeFromBytes(outBuffer) === "video/mp4") {
@@ -392,6 +425,27 @@ export async function compressVideoToLimit(
         500
       );
     }
+    const execErr = err as {
+      killed?: boolean;
+      signal?: string;
+      code?: string | number;
+      stderr?: string;
+    };
+    if (execErr?.killed || execErr?.code === "ETIMEDOUT") {
+      console.error("[media-compress] ffmpeg timed out:", {
+        signal: execErr.signal,
+        bytes: input.length,
+      });
+      throw new MediaCompressionError(
+        "Proses kompresi video melebihi batas waktu server. Pangkas durasi video atau gunakan link YouTube/Vimeo.",
+        504
+      );
+    }
+    console.error("[media-compress] ffmpeg failed:", {
+      code: execErr?.code,
+      signal: execErr?.signal,
+      stderr: typeof execErr?.stderr === "string" ? execErr.stderr.slice(-600) : undefined,
+    });
     throw new MediaCompressionError("Gagal mengompresi file video.");
   } finally {
     await safeUnlink(inputPath);

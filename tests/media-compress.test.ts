@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import sharp from "sharp";
 import {
+  buildFfmpegArgs,
   compressImageToLimit,
   compressVideoToLimit,
   computeVideoBitratePlan,
+  parseFrameRate,
 } from "../src/lib/media-compress";
 import {
   detectImageTypeFromBytes,
@@ -111,5 +113,26 @@ describe("Automatic media compression limits", () => {
     assert.equal(result.compressed, false);
     assert.equal(result.mode, "original");
     assert.equal(result.buffer.equals(smallMp4Header), true);
+  });
+
+  it("parses rational frame rates and caps high-fps Retina screen recordings to 1280px 30fps veryfast", () => {
+    assert.equal(Math.round(parseFrameRate("9190/167") * 100) / 100, 55.03);
+    assert.equal(parseFrameRate("60/1"), 60);
+    assert.equal(parseFrameRate("0/0"), 0);
+    assert.equal(parseFrameRate("invalid"), 0);
+
+    const plan = computeVideoBitratePlan(16.7, false, Math.floor(MAX_VIDEO_OUTPUT_BYTES * 0.88));
+    assert.ok(plan);
+
+    const highFpsArgs = buildFfmpegArgs("/tmp/in.mp4", "/tmp/out.mp4", plan, 1280, 55.03);
+    const vfHigh = highFpsArgs[highFpsArgs.indexOf("-vf") + 1];
+    assert.match(vfHigh, /min\(1280,iw\)/);
+    assert.match(vfHigh, /fps=30/);
+    assert.equal(highFpsArgs[highFpsArgs.indexOf("-preset") + 1], "veryfast");
+    assert.ok(highFpsArgs.includes("-nostats"));
+
+    const normalFpsArgs = buildFfmpegArgs("/tmp/in.mp4", "/tmp/out.mp4", plan, 1280, 30);
+    const vfNormal = normalFpsArgs[normalFpsArgs.indexOf("-vf") + 1];
+    assert.doesNotMatch(vfNormal, /fps=30/);
   });
 });
