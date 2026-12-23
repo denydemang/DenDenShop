@@ -38,5 +38,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/:path*"],
+  // Exclude /api/admin/upload so Next.js proxy does not clone/truncate bodies at 10 MB;
+  // that route enforces assertSameOrigin, requireAdminApi, rate limits, and size limits directly.
+  matcher: ["/admin/:path*", "/api/((?!admin/upload/?$).*)"],
 };

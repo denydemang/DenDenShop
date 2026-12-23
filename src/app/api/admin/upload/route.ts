@@ -40,10 +40,11 @@ async function saveUploadedFile(file: File, uploadDir: string): Promise<SavedUpl
 
   const maxBytes = isVideoMime ? MAX_VIDEO_UPLOAD_BYTES : MAX_UPLOAD_BYTES;
   if (file.size === 0 || file.size > maxBytes) {
+    const fileSizeMb = (file.size / (1024 * 1024)).toFixed(2);
     throw new Error(
       isVideoMime
-        ? "Ukuran input video harus antara 1 byte hingga 20 MB per file."
-        : "Ukuran input gambar harus antara 1 byte hingga 10 MB per file."
+        ? `Ukuran input video (${fileSizeMb} MB) harus antara 1 byte hingga 20 MB per file.`
+        : `Ukuran input gambar (${fileSizeMb} MB) harus antara 1 byte hingga 10 MB per file.`
     );
   }
 
@@ -96,7 +97,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Total ukuran upload terlalu besar." }, { status: 413 });
   }
 
-  const formData = await req.formData();
+  let formData: FormData;
+  try {
+    formData = await req.formData();
+  } catch {
+    return NextResponse.json(
+      { error: "Data upload tidak valid atau terpotong saat dikirim. Silakan coba lagi." },
+      { status: 400 }
+    );
+  }
   const collected = [
     ...formData.getAll("files"),
     ...formData.getAll("file"),

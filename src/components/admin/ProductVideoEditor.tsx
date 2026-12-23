@@ -15,6 +15,18 @@ import {
   MAX_CATALOG_VIDEOS,
 } from "@/lib/videos";
 
+const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
+
+interface UploadApiResponse {
+  error?: string;
+  url?: string;
+  stats?: Array<{
+    compressed?: boolean;
+    originalBytes: number;
+    finalBytes: number;
+  }>;
+}
+
 export function ProductVideoEditor({
   catalogVideos,
   uploading,
@@ -40,14 +52,42 @@ export function ProductVideoEditor({
       return;
     }
 
+    if (file.size === 0) {
+      onError("File video kosong (0 byte).");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > MAX_VIDEO_BYTES) {
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+      onError(`Ukuran file video (${sizeMb} MB) melebihi batas maksimal 20 MB.`);
+      e.target.value = "";
+      return;
+    }
+
     onUploadChange(true);
     onError(null);
     try {
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const json = await res.json();
-      if (!res.ok) return onError(json.error || "Gagal upload video.");
+      const rawText = await res.text();
+      let json: UploadApiResponse | null = null;
+      try {
+        json = rawText ? (JSON.parse(rawText) as UploadApiResponse) : null;
+      } catch {
+        json = null;
+      }
+      if (!res.ok) {
+        return onError(
+          json?.error ||
+            (res.status === 413
+              ? "Ukuran upload ditolak server atau reverse proxy (HTTP 413)."
+              : `Gagal upload video (HTTP ${res.status}).`)
+        );
+      }
+      if (!json?.url) {
+        return onError("Respons server upload video tidak valid.");
+      }
       const stat = Array.isArray(json.stats) ? json.stats[0] : null;
       if (stat?.compressed) {
         const origMb = (stat.originalBytes / (1024 * 1024)).toFixed(2);
@@ -57,8 +97,9 @@ export function ProductVideoEditor({
         setCompressNote("Video sudah <= 2 MB, disimpan utuh tanpa re-encode.");
       }
       onVideosChange(Array.from(new Set([...catalogVideos, json.url])).slice(0, MAX_CATALOG_VIDEOS));
-    } catch {
-      onError("Upload video gagal. Pastikan ukuran maksimal 20 MB.");
+    } catch (err) {
+      const detail = err instanceof Error && err.message ? ` (${err.message})` : "";
+      onError(`Koneksi upload video gagal atau terputus${detail}. Silakan coba lagi.`);
     } finally {
       onUploadChange(false);
       e.target.value = "";
