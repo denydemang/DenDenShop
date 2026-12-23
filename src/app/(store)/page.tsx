@@ -1,4 +1,5 @@
 import { CatalogClient } from "@/components/store/CatalogClient";
+import { CustomRequestBanner } from "@/components/store/CustomRequestBanner";
 import { HeroShowcase } from "@/components/store/HeroShowcase";
 import { prisma } from "@/lib/db";
 import { serializeProduct } from "@/lib/products";
@@ -29,6 +30,10 @@ export default async function HomePage() {
         tagline={settings.tagline}
         productCount={products.length}
         categoryCount={categories.length}
+      />
+      <CustomRequestBanner
+        storeName={settings.storeName}
+        adminWhatsapp={settings.adminWhatsapp}
       />
       <CatalogClient
         initialProducts={products}

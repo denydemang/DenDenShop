@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  buildGameRequestMessage,
   buildGeneralAdminMessage,
   buildOrderWhatsappMessage,
   buildProductInquiryMessage,
@@ -74,5 +75,16 @@ describe("WhatsApp helper", () => {
     });
     assert.ok(url.startsWith("https://wa.me/6281234567890?text="));
     assert.match(buildGeneralAdminMessage("DenDenShop", "Konfirmasi bayar"), /Konfirmasi bayar/);
+  });
+
+  it("builds custom game request message with 3-day estimate and optional title", () => {
+    const generic = buildGameRequestMessage("DenDenShop");
+    assert.match(generic, /request game/i);
+    assert.match(generic, /3 hari/i);
+    assert.match(generic, /Nama game:/);
+
+    const named = buildGameRequestMessage("DenDenShop", "  Red Dead Redemption  ");
+    assert.match(named, /\*Red Dead Redemption\*/);
+    assert.match(named, /3 hari/i);
   });
 });

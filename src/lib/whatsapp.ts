@@ -120,6 +120,19 @@ export function buildGeneralAdminMessage(storeName: string, topic?: string): str
   return `Halo Admin ${storeName}, saya butuh bantuan terkait produk atau pemesanan di toko Anda. Terima kasih!`;
 }
 
+export function buildGameRequestMessage(storeName: string, requestedTitle?: string): string {
+  const title = requestedTitle?.trim();
+  const lines = [
+    `Halo Admin ${storeName}, saya mau request game yang belum ada di katalog.`,
+    "",
+    title ? `Nama game: *${title}*` : "Nama game: ",
+    "Info dari web: estimasi pengerjaan 3 hari.",
+    "",
+    "Mohon info ketersediaan dan harganya ya, terima kasih!",
+  ];
+  return lines.join("\n");
+}
+
 export function buildWhatsappUrl(phone: string, message: string): string {
   const normalized = normalizeWhatsappNumber(phone);
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;

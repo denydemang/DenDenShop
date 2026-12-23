@@ -2,8 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { FunnelSimple, MagnifyingGlass, X } from "@phosphor-icons/react";
+import {
+  ArrowSquareOut,
+  FunnelSimple,
+  MagnifyingGlass,
+  WhatsappLogo,
+  X,
+} from "@phosphor-icons/react";
 import type { PublicCategory, PublicProduct } from "@/lib/constants";
+import { buildGameRequestMessage, buildWhatsappUrl } from "@/lib/whatsapp";
 import { useCart } from "./CartProvider";
 import { ProductCard } from "./ProductCard";
 import { QuickViewModal } from "./QuickViewModal";
@@ -313,8 +320,25 @@ export function CatalogClient({
             Produk tidak ditemukan
           </p>
           <p className="mt-1 text-sm text-zinc-500">
-            Coba kata kunci lain atau tekan &quot;Reset filter&quot;.
+            Coba kata kunci lain, atau request game langsung ke admin (estimasi pengerjaan 3 hari).
           </p>
+          <a
+            href={buildWhatsappUrl(
+              adminWhatsapp,
+              buildGameRequestMessage(storeName, searchQuery)
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-green-700"
+          >
+            <WhatsappLogo className="h-4 w-4" weight="fill" />
+            <span>
+              {searchQuery.trim()
+                ? `Request "${searchQuery.trim()}" ke Admin`
+                : "Request Game ke Admin"}
+            </span>
+            <ArrowSquareOut className="h-3.5 w-3.5" />
+          </a>
         </div>
       ) : (
         <motion.div layout className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">

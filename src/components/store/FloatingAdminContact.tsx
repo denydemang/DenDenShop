@@ -9,15 +9,33 @@ import {
   X,
 } from "@phosphor-icons/react";
 import {
+  buildGameRequestMessage,
   buildGeneralAdminMessage,
   buildWhatsappUrl,
   formatWhatsappDisplay,
 } from "@/lib/whatsapp";
 
 const SUPPORT_OPTIONS = [
-  { label: "Tanya rekomendasi produk", topic: "Rekomendasi produk yang sesuai kebutuhan saya" },
-  { label: "Bantuan scan & bayar QRIS", topic: "Cara scan dan pembayaran QRIS" },
-  { label: "Konfirmasi / cek pesanan", topic: "Cek status konfirmasi pembayaran pesanan saya" },
+  {
+    label: "Request game lain (3 hari)",
+    kind: "request" as const,
+    topic: "Request game lain",
+  },
+  {
+    label: "Tanya rekomendasi produk",
+    kind: "general" as const,
+    topic: "Rekomendasi produk yang sesuai kebutuhan saya",
+  },
+  {
+    label: "Bantuan scan & bayar QRIS",
+    kind: "general" as const,
+    topic: "Cara scan dan pembayaran QRIS",
+  },
+  {
+    label: "Konfirmasi / cek pesanan",
+    kind: "general" as const,
+    topic: "Cek status konfirmasi pembayaran pesanan saya",
+  },
 ];
 
 export function FloatingAdminContact({
@@ -74,7 +92,9 @@ export function FloatingAdminContact({
                     key={option.label}
                     href={buildWhatsappUrl(
                       adminWhatsapp,
-                      buildGeneralAdminMessage(storeName, option.topic)
+                      option.kind === "request"
+                        ? buildGameRequestMessage(storeName)
+                        : buildGeneralAdminMessage(storeName, option.topic)
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
