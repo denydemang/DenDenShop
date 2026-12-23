@@ -15,7 +15,7 @@ import {
   MAX_CATALOG_VIDEOS,
 } from "@/lib/videos";
 
-const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 30 * 1024 * 1024;
 
 interface UploadApiResponse {
   error?: string;
@@ -59,7 +59,7 @@ export function ProductVideoEditor({
     }
     if (file.size > MAX_VIDEO_BYTES) {
       const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-      onError(`Ukuran file video (${sizeMb} MB) melebihi batas maksimal 20 MB.`);
+      onError(`Ukuran file video (${sizeMb} MB) melebihi batas maksimal 30 MB.`);
       e.target.value = "";
       return;
     }
@@ -152,7 +152,7 @@ export function ProductVideoEditor({
       </div>
 
       <p className="text-[11px] text-zinc-500">
-        Upload MP4/WebM (input maks. 20 MB), otomatis dikompresi menjadi MP4 H.264 maks. 2 MB agar kompatibel di Safari, iOS, Chrome, Firefox, dan Edge. Mendukung juga link YouTube &amp; Vimeo.
+        Upload MP4/WebM (input maks. 30 MB), otomatis dikompresi menjadi MP4 H.264 maks. 2 MB agar kompatibel di Safari, iOS, Chrome, Firefox, dan Edge. Mendukung juga link YouTube &amp; Vimeo.
       </p>
 
       {compressNote && (
