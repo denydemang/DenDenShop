@@ -27,7 +27,7 @@ export const ALLOWED_VIDEO_TYPES: Record<string, string> = {
   "video/webm": "webm",
 };
 
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB max raw image input
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB max raw image input
 export const MAX_VIDEO_UPLOAD_BYTES = 30 * 1024 * 1024; // 30 MB max raw video input
 export const MAX_IMAGE_OUTPUT_BYTES = 300 * 1024; // 300 KB target max compressed image
 export const MAX_VIDEO_OUTPUT_BYTES = 2 * 1024 * 1024; // 2 MB target max compressed video

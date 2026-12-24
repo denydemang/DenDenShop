@@ -44,7 +44,7 @@ async function saveUploadedFile(file: File, uploadDir: string): Promise<SavedUpl
     throw new Error(
       isVideoMime
         ? `Ukuran input video (${fileSizeMb} MB) harus antara 1 byte hingga 30 MB per file.`
-        : `Ukuran input gambar (${fileSizeMb} MB) harus antara 1 byte hingga 10 MB per file.`
+        : `Ukuran input gambar (${fileSizeMb} MB) harus antara 1 byte hingga 5 MB per file.`
     );
   }
 

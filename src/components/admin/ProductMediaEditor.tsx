@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,28 +11,25 @@ import {
   UploadSimple,
 } from "@phosphor-icons/react";
 import { MAX_GALLERY_IMAGES } from "@/lib/products";
+import {
+  formatUploadBytes,
+  UploadCancelledError,
+  uploadFilesWithProgress,
+  validateUploadFileSize,
+  type UploadApiStat,
+  type UploadProgressState,
+} from "@/lib/upload-client";
 import { ProductVideoEditor } from "./ProductVideoEditor";
+import { UploadProgressBar } from "./UploadProgressBar";
 
-interface UploadStat {
-  originalBytes: number;
-  finalBytes: number;
-  compressed: boolean;
-  mode: string;
-}
-
-function formatByteSize(bytes: number): string {
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
-
-function summarizeUploadStats(stats: UploadStat[] | undefined): string | null {
+function summarizeUploadStats(stats: UploadApiStat[] | undefined): string | null {
   if (!Array.isArray(stats) || stats.length === 0) return null;
   const compressed = stats.filter((s) => s.compressed);
   if (compressed.length === 0) return "File sudah di bawah batas, disimpan utuh tanpa re-encode.";
   const totalOrig = compressed.reduce((sum, s) => sum + s.originalBytes, 0);
   const totalFinal = compressed.reduce((sum, s) => sum + s.finalBytes, 0);
   const label = compressed.length === 1 ? "1 gambar" : `${compressed.length} gambar`;
-  return `${label} dikompresi otomatis: ${formatByteSize(totalOrig)} → ${formatByteSize(totalFinal)}.`;
+  return `${label} dikompresi otomatis: ${formatUploadBytes(totalOrig)} → ${formatUploadBytes(totalFinal)}.`;
 }
 
 export function ProductMediaEditor({
@@ -58,23 +55,58 @@ export function ProductMediaEditor({
 }) {
   const [catalogUrlInput, setCatalogUrlInput] = useState("");
   const [compressNote, setCompressNote] = useState<string | null>(null);
+  const [progress, setProgress] = useState<{
+    target: "thumb" | "gallery";
+    state: UploadProgressState;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  function cancelUpload() {
+    abortRef.current?.abort();
+  }
 
   async function handleThumbnailUpload(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    const validationError = validateUploadFileSize(file, "image");
+    if (validationError) {
+      onError(validationError);
+      e.target.value = "";
+      return;
+    }
+
+    const controller = new AbortController();
+    abortRef.current = controller;
     onUploadChange(true);
     onError(null);
+    setCompressNote(null);
+
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const json = await res.json();
-      if (!res.ok) return onError(json.error || "Gagal upload thumbnail.");
+      const json = await uploadFilesWithProgress(fd, {
+        label: `Thumbnail: ${file.name}`,
+        kind: "image",
+        totalBytes: file.size,
+        signal: controller.signal,
+        onProgress: (state) => setProgress({ target: "thumb", state }),
+      });
       setCompressNote(summarizeUploadStats(json.stats));
-      onThumbnailChange(json.url);
-    } catch {
-      onError("Upload thumbnail gagal. Coba lagi.");
+      if (json.url) onThumbnailChange(json.url);
+    } catch (err) {
+      if (!(err instanceof UploadCancelledError)) {
+        onError(err instanceof Error ? err.message : "Upload thumbnail gagal. Coba lagi.");
+      }
     } finally {
+      abortRef.current = null;
+      setProgress(null);
       onUploadChange(false);
       e.target.value = "";
     }
@@ -91,26 +123,57 @@ export function ProductMediaEditor({
       return;
     }
 
+    const selected = files.slice(0, remainingSlots);
+    for (const file of selected) {
+      const validationError = validateUploadFileSize(file, "image");
+      if (validationError) {
+        onError(validationError);
+        e.target.value = "";
+        return;
+      }
+    }
+
+    const totalBytes = selected.reduce((sum, file) => sum + file.size, 0);
+    const label =
+      selected.length === 1
+        ? `Gambar katalog: ${selected[0].name}`
+        : `${selected.length} gambar katalog`;
+    const controller = new AbortController();
+    abortRef.current = controller;
     onUploadChange(true);
     onError(null);
+    setCompressNote(null);
+
     try {
       const fd = new FormData();
-      for (const file of files.slice(0, remainingSlots)) {
+      for (const file of selected) {
         fd.append("files", file);
       }
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const json = await res.json();
-      if (!res.ok) return onError(json.error || "Gagal upload gambar katalog.");
+      const json = await uploadFilesWithProgress(fd, {
+        label,
+        kind: "image",
+        totalBytes,
+        signal: controller.signal,
+        onProgress: (state) => setProgress({ target: "gallery", state }),
+      });
       setCompressNote(summarizeUploadStats(json.stats));
-      const added: string[] = Array.isArray(json.urls) ? json.urls : [json.url];
+      const added: string[] = Array.isArray(json.urls)
+        ? json.urls
+        : json.url
+        ? [json.url]
+        : [];
       const merged = Array.from(new Set([...galleryImages, ...added])).slice(
         0,
         MAX_GALLERY_IMAGES
       );
       onGalleryChange(merged);
-    } catch {
-      onError("Upload gambar katalog gagal. Coba lagi.");
+    } catch (err) {
+      if (!(err instanceof UploadCancelledError)) {
+        onError(err instanceof Error ? err.message : "Upload gambar katalog gagal. Coba lagi.");
+      }
     } finally {
+      abortRef.current = null;
+      setProgress(null);
       onUploadChange(false);
       e.target.value = "";
     }
@@ -158,7 +221,7 @@ export function ProductMediaEditor({
           <span>Media Produk (Thumbnail &amp; Katalog)</span>
         </div>
         <span className="text-[11px] font-medium text-zinc-500">
-          Otomatis kompres: gambar maks. 300 KB · video maks. 2 MB
+          Input gambar maks. 5 MB · video maks. 30 MB · otomatis dikompres (300 KB / 2 MB)
         </span>
       </div>
 
@@ -203,9 +266,13 @@ export function ProductMediaEditor({
               placeholder="/catalog/... atau https://... atau upload"
               className="min-w-[180px] flex-1 rounded-xl border border-zinc-200 px-3 py-2 text-xs focus:border-teal-600 focus:outline-none"
             />
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-teal-700 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100">
+            <label
+              className={`inline-flex items-center gap-1.5 rounded-xl border border-teal-700 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800 ${
+                uploading ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-teal-100"
+              }`}
+            >
               <UploadSimple className="h-3.5 w-3.5" weight="bold" />
-              <span>{uploading ? "Uploading..." : "Upload Thumb"}</span>
+              <span>{uploading && progress?.target === "thumb" ? "Uploading..." : "Upload Thumb"}</span>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp,image/gif"
@@ -216,6 +283,10 @@ export function ProductMediaEditor({
             </label>
           </div>
         </div>
+
+        {progress?.target === "thumb" && (
+          <UploadProgressBar progress={progress.state} onCancel={cancelUpload} />
+        )}
       </div>
 
       {/* Catalog Gallery section */}
@@ -224,9 +295,15 @@ export function ProductMediaEditor({
           <label htmlFor="catalogUrlInput" className="text-xs font-semibold text-zinc-800">
             Gambar Katalog / Galeri ({galleryImages.length}/{MAX_GALLERY_IMAGES})
           </label>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-100">
+          <label
+            className={`inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 ${
+              uploading || galleryImages.length >= MAX_GALLERY_IMAGES
+                ? "cursor-not-allowed opacity-60"
+                : "cursor-pointer hover:bg-zinc-100"
+            }`}
+          >
             <UploadSimple className="h-3.5 w-3.5" weight="bold" />
-            <span>{uploading ? "Uploading..." : "Upload Banyak"}</span>
+            <span>{uploading && progress?.target === "gallery" ? "Uploading..." : "Upload Banyak"}</span>
             <input
               type="file"
               multiple
@@ -237,6 +314,10 @@ export function ProductMediaEditor({
             />
           </label>
         </div>
+
+        {progress?.target === "gallery" && (
+          <UploadProgressBar progress={progress.state} onCancel={cancelUpload} />
+        )}
 
         <div className="flex gap-2">
           <input

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,22 +10,17 @@ import {
   VideoCamera,
 } from "@phosphor-icons/react";
 import {
+  UploadCancelledError,
+  uploadFilesWithProgress,
+  validateUploadFileSize,
+  type UploadProgressState,
+} from "@/lib/upload-client";
+import {
   getVideoSourceInfo,
   isValidVideoUrl,
   MAX_CATALOG_VIDEOS,
 } from "@/lib/videos";
-
-const MAX_VIDEO_BYTES = 30 * 1024 * 1024;
-
-interface UploadApiResponse {
-  error?: string;
-  url?: string;
-  stats?: Array<{
-    compressed?: boolean;
-    originalBytes: number;
-    finalBytes: number;
-  }>;
-}
+import { UploadProgressBar } from "./UploadProgressBar";
 
 export function ProductVideoEditor({
   catalogVideos,
@@ -42,6 +37,18 @@ export function ProductVideoEditor({
 }) {
   const [urlInput, setUrlInput] = useState("");
   const [compressNote, setCompressNote] = useState<string | null>(null);
+  const [progress, setProgress] = useState<UploadProgressState | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  function cancelUpload() {
+    abortRef.current?.abort();
+  }
 
   async function handleUpload(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -52,42 +59,29 @@ export function ProductVideoEditor({
       return;
     }
 
-    if (file.size === 0) {
-      onError("File video kosong (0 byte).");
-      e.target.value = "";
-      return;
-    }
-    if (file.size > MAX_VIDEO_BYTES) {
-      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-      onError(`Ukuran file video (${sizeMb} MB) melebihi batas maksimal 30 MB.`);
+    const validationError = validateUploadFileSize(file, "video");
+    if (validationError) {
+      onError(validationError);
       e.target.value = "";
       return;
     }
 
+    const controller = new AbortController();
+    abortRef.current = controller;
     onUploadChange(true);
     onError(null);
+    setCompressNote(null);
+
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const rawText = await res.text();
-      let json: UploadApiResponse | null = null;
-      try {
-        json = rawText ? (JSON.parse(rawText) as UploadApiResponse) : null;
-      } catch {
-        json = null;
-      }
-      if (!res.ok) {
-        return onError(
-          json?.error ||
-            (res.status === 413
-              ? "Ukuran upload ditolak server atau reverse proxy (HTTP 413)."
-              : `Gagal upload video (HTTP ${res.status}).`)
-        );
-      }
-      if (!json?.url) {
-        return onError("Respons server upload video tidak valid.");
-      }
+      const json = await uploadFilesWithProgress(fd, {
+        label: `Video: ${file.name}`,
+        kind: "video",
+        totalBytes: file.size,
+        signal: controller.signal,
+        onProgress: setProgress,
+      });
       const stat = Array.isArray(json.stats) ? json.stats[0] : null;
       if (stat?.compressed) {
         const origMb = (stat.originalBytes / (1024 * 1024)).toFixed(2);
@@ -96,11 +90,22 @@ export function ProductVideoEditor({
       } else {
         setCompressNote("Video sudah <= 2 MB, disimpan utuh tanpa re-encode.");
       }
-      onVideosChange(Array.from(new Set([...catalogVideos, json.url])).slice(0, MAX_CATALOG_VIDEOS));
+      if (json.url) {
+        onVideosChange(
+          Array.from(new Set([...catalogVideos, json.url])).slice(0, MAX_CATALOG_VIDEOS)
+        );
+      }
     } catch (err) {
-      const detail = err instanceof Error && err.message ? ` (${err.message})` : "";
-      onError(`Koneksi upload video gagal atau terputus${detail}. Silakan coba lagi.`);
+      if (!(err instanceof UploadCancelledError)) {
+        onError(
+          err instanceof Error
+            ? err.message
+            : "Koneksi upload video gagal atau terputus. Silakan coba lagi."
+        );
+      }
     } finally {
+      abortRef.current = null;
+      setProgress(null);
       onUploadChange(false);
       e.target.value = "";
     }
@@ -138,9 +143,15 @@ export function ProductVideoEditor({
           <VideoCamera className="h-4 w-4 text-rose-600" weight="bold" />
           <span>Video Katalog ({catalogVideos.length}/{MAX_CATALOG_VIDEOS})</span>
         </label>
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100">
+        <label
+          className={`inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 ${
+            uploading || catalogVideos.length >= MAX_CATALOG_VIDEOS
+              ? "cursor-not-allowed opacity-60"
+              : "cursor-pointer hover:bg-rose-100"
+          }`}
+        >
           <UploadSimple className="h-3.5 w-3.5" weight="bold" />
-          <span>{uploading ? "Uploading..." : "Upload MP4/WebM"}</span>
+          <span>{uploading && progress ? "Uploading..." : "Upload MP4/WebM"}</span>
           <input
             type="file"
             accept="video/mp4,video/webm"
@@ -150,6 +161,8 @@ export function ProductVideoEditor({
           />
         </label>
       </div>
+
+      {progress && <UploadProgressBar progress={progress} onCancel={cancelUpload} />}
 
       <p className="text-[11px] text-zinc-500">
         Upload MP4/WebM (input maks. 30 MB), otomatis dikompresi menjadi MP4 H.264 maks. 2 MB agar kompatibel di Safari, iOS, Chrome, Firefox, dan Edge. Mendukung juga link YouTube &amp; Vimeo.
