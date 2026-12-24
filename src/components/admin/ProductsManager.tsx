@@ -1,9 +1,9 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { Images, PencilSimple, Plus, Trash, WarningCircle, X } from "@phosphor-icons/react";
+import { Eye, Images, PencilSimple, Plus, Trash, WarningCircle, X } from "@phosphor-icons/react";
 import type { PublicCategory, PublicProduct } from "@/lib/constants";
-import { formatRupiah, getStockMeta } from "@/lib/format";
+import { formatRupiah, formatViewCount, getStockMeta } from "@/lib/format";
 import { ProductMediaEditor } from "./ProductMediaEditor";
 
 interface ProductFormState {
@@ -99,6 +99,15 @@ function ProductRow({
           }`}
         >
           {product.stock === null ? "Unlimited" : product.stock}
+        </span>
+      </td>
+      <td className="px-4 py-3 text-right">
+        <span
+          title={`${product.viewCount.toLocaleString("id-ID")} pengunjung unik (per hari)`}
+          className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-zinc-700 tabular-nums"
+        >
+          <Eye className="h-3.5 w-3.5 text-zinc-400" weight="bold" />
+          <span>{formatViewCount(product.viewCount)}</span>
         </span>
       </td>
       <td className="px-4 py-3">
@@ -261,6 +270,7 @@ export function ProductsManager({
                 <th className="px-4 py-3">Kategori</th>
                 <th className="px-4 py-3 text-right">Harga</th>
                 <th className="px-4 py-3">Stok</th>
+                <th className="px-4 py-3 text-right">Pengunjung</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Aksi</th>
               </tr>
@@ -268,7 +278,7 @@ export function ProductsManager({
             <tbody className="divide-y divide-zinc-100">
               {products.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-zinc-500">
+                  <td colSpan={7} className="px-4 py-12 text-center text-zinc-500">
                     Belum ada produk. Klik &quot;Tambah Produk&quot; untuk mulai berjualan.
                   </td>
                 </tr>

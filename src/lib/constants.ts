@@ -48,6 +48,7 @@ export interface PublicProduct {
   isActive: boolean;
   isFeatured: boolean;
   deliveryInfo: string | null;
+  viewCount: number;
 }
 
 export interface CartItem {

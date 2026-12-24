@@ -6,6 +6,7 @@ import { ProductArtwork } from "@/components/store/ProductArtwork";
 import { ProductDetailActions } from "@/components/store/ProductDetailActions";
 import { ProductGallery } from "@/components/store/ProductGallery";
 import { ProductShareActions } from "@/components/store/ProductShareActions";
+import { ProductViewTracker } from "@/components/store/ProductViewTracker";
 import { prisma } from "@/lib/db";
 import { formatRupiah, getStockMeta } from "@/lib/format";
 import { buildProductMediaList, serializeProduct } from "@/lib/products";
@@ -109,6 +110,11 @@ export default async function ProductDetailPage({
                 {videoCount} video
               </span>
             )}
+            <ProductViewTracker
+              productId={product.id}
+              initialViewCount={product.viewCount}
+              hidden
+            />
           </div>
 
           <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl">

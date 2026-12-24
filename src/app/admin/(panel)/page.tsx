@@ -2,13 +2,19 @@ import Link from "next/link";
 import {
   ArrowRight,
   Clock,
+  Eye,
   Package,
   Receipt,
   Wallet,
   Warning,
 } from "@phosphor-icons/react/dist/ssr";
 import { prisma } from "@/lib/db";
-import { formatDateTimeId, formatRupiah, getOrderStatusMeta } from "@/lib/format";
+import {
+  formatDateTimeId,
+  formatRupiah,
+  formatViewCount,
+  getOrderStatusMeta,
+} from "@/lib/format";
 import { expireStaleOrders } from "@/lib/orders";
 import { getPublicStoreSettings } from "@/lib/settings";
 
@@ -24,6 +30,8 @@ export default async function AdminDashboardPage() {
     paidAggregate,
     lowStockProducts,
     recentOrders,
+    productViewsAggregate,
+    topViewedProducts,
   ] = await Promise.all([
     getPublicStoreSettings(),
     prisma.order.count(),
@@ -42,9 +50,20 @@ export default async function AdminDashboardPage() {
       orderBy: { createdAt: "desc" },
       take: 6,
     }),
+    prisma.product.aggregate({
+      _sum: { viewCount: true },
+    }),
+    prisma.product.findMany({
+      where: { isActive: true },
+      orderBy: [{ viewCount: "desc" }, { createdAt: "desc" }],
+      select: { id: true, title: true, slug: true, viewCount: true },
+      take: 5,
+    }),
   ]);
 
   const paidRevenue = paidAggregate._sum.totalAmount ?? 0;
+  const totalProductViews = productViewsAggregate._sum.viewCount ?? 0;
+  const maxProductView = Math.max(1, ...topViewedProducts.map((p) => p.viewCount));
 
   return (
     <div className="space-y-6">
@@ -207,6 +226,64 @@ export default async function AdminDashboardPage() {
             </ul>
           )}
         </div>
+      </div>
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-zinc-900">
+              Produk Paling Dilihat
+            </h2>
+            <p className="text-xs text-zinc-500">
+              Total{" "}
+              <strong className="font-mono text-zinc-800 tabular-nums">
+                {totalProductViews.toLocaleString("id-ID")}
+              </strong>{" "}
+              kunjungan unik (dideduplikasi per IP/perangkat per hari WIB).
+            </p>
+          </div>
+          <Link
+            href="/admin/produk"
+            className="text-xs font-semibold text-teal-700 hover:underline"
+          >
+            Semua produk
+          </Link>
+        </div>
+
+        {topViewedProducts.length === 0 ? (
+          <p className="py-6 text-center text-sm text-zinc-500">
+            Belum ada produk aktif.
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {topViewedProducts.map((p) => {
+              const widthPct =
+                p.viewCount > 0 ? Math.max(4, Math.round((p.viewCount / maxProductView) * 100)) : 0;
+              return (
+                <li key={p.id} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <Link
+                      href={`/produk/${p.slug}`}
+                      target="_blank"
+                      className="truncate font-medium text-zinc-800 hover:text-teal-700"
+                    >
+                      {p.title}
+                    </Link>
+                    <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-bold text-zinc-900 tabular-nums">
+                      <Eye className="h-3.5 w-3.5 text-teal-700" weight="bold" />
+                      {formatViewCount(p.viewCount)}
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
+                    <div
+                      className="h-full rounded-full bg-teal-600 transition-all"
+                      style={{ width: `${widthPct}%` }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </div>
   );

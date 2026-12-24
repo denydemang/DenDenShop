@@ -13,7 +13,7 @@ import {
   WhatsappLogo,
 } from "@phosphor-icons/react";
 import type { PublicProduct } from "@/lib/constants";
-import { formatRupiah, getStockMeta } from "@/lib/format";
+import { formatRupiah, formatViewCount, getStockMeta } from "@/lib/format";
 import { buildProductMediaList } from "@/lib/products";
 import { buildProductInquiryUrl } from "@/lib/whatsapp";
 import { ProductArtwork } from "./ProductArtwork";
@@ -160,6 +160,13 @@ export function ProductCard({
               Unggulan
             </span>
           )}
+          <span
+            title={`${product.viewCount.toLocaleString("id-ID")} pengunjung unik`}
+            className="ml-auto inline-flex items-center gap-1 font-mono text-[11px] font-medium text-zinc-500 tabular-nums"
+          >
+            <Eye className="h-3 w-3 shrink-0" weight="bold" />
+            <span>{formatViewCount(product.viewCount)}</span>
+          </span>
         </div>
 
         <Link href={`/produk/${product.slug}`}>

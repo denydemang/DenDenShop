@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 const IPV4_OR_IPV6 = /^[a-fA-F0-9:.]{3,45}$/;
 
 export function getClientIp(req: Request): string {
+  const cfIp = req.headers.get("cf-connecting-ip")?.trim() || "";
+  if (IPV4_OR_IPV6.test(cfIp)) return cfIp;
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim() || "";

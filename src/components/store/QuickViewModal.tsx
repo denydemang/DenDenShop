@@ -10,17 +10,20 @@ import { buildProductMediaList } from "@/lib/products";
 import { ProductAdminContact } from "./ProductAdminContact";
 import { ProductDetailActions } from "./ProductDetailActions";
 import { ProductGallery } from "./ProductGallery";
+import { ProductViewTracker } from "./ProductViewTracker";
 
 export function QuickViewModal({
   product,
   storeName,
   adminWhatsapp,
   onClose,
+  onViewCountChange,
 }: {
   product: PublicProduct | null;
   storeName: string;
   adminWhatsapp: string;
   onClose: () => void;
+  onViewCountChange?: (productId: string, nextCount: number) => void;
 }) {
   const reduceMotion = useReducedMotion();
 
@@ -69,6 +72,7 @@ export function QuickViewModal({
               storeName={storeName}
               adminWhatsapp={adminWhatsapp}
               onClose={onClose}
+              onViewCountChange={onViewCountChange}
             />
           </motion.dialog>
         </div>
@@ -82,11 +86,13 @@ function QuickViewContent({
   storeName,
   adminWhatsapp,
   onClose,
+  onViewCountChange,
 }: {
   product: PublicProduct;
   storeName: string;
   adminWhatsapp: string;
   onClose: () => void;
+  onViewCountChange?: (productId: string, nextCount: number) => void;
 }) {
   const media = buildProductMediaList(
     product.imageUrl,
@@ -131,6 +137,12 @@ function QuickViewContent({
               Unggulan
             </span>
           )}
+          <ProductViewTracker
+            productId={product.id}
+            initialViewCount={product.viewCount}
+            hidden
+            onCountChange={onViewCountChange}
+          />
         </div>
 
         <h2 className="mt-3 text-xl font-extrabold tracking-tight text-zinc-900 sm:text-2xl">

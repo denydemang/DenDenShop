@@ -87,6 +87,15 @@ export function getOrderStatusMeta(status: string): {
   }
 }
 
+export function formatViewCount(count: number): string {
+  const safe = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
+  if (safe < 1000) return String(safe);
+  return new Intl.NumberFormat("id-ID", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(safe);
+}
+
 export function getStockMeta(stock: number | null): {
   label: string;
   available: boolean;

@@ -15,7 +15,7 @@ import { useCart } from "./CartProvider";
 import { ProductCard } from "./ProductCard";
 import { QuickViewModal } from "./QuickViewModal";
 
-type SortMode = "featured" | "price_asc" | "price_desc" | "title_asc";
+type SortMode = "featured" | "views_desc" | "price_asc" | "price_desc" | "title_asc";
 
 export function CatalogClient({
   initialProducts,
@@ -38,16 +38,36 @@ export function CatalogClient({
   const [addedId, setAddedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [quickViewProduct, setQuickViewProduct] = useState<PublicProduct | null>(null);
+  const [viewOverrides, setViewOverrides] = useState<Record<string, number>>({});
+
+  const productsWithLiveViews = useMemo(
+    () =>
+      initialProducts.map((p) => {
+        const override = viewOverrides[p.id];
+        return override !== undefined && override > p.viewCount
+          ? { ...p, viewCount: override }
+          : p;
+      }),
+    [initialProducts, viewOverrides]
+  );
+
+  function handleViewCountChange(productId: string, nextCount: number) {
+    setViewOverrides((prev) =>
+      prev[productId] === nextCount || (prev[productId] ?? 0) > nextCount
+        ? prev
+        : { ...prev, [productId]: nextCount }
+    );
+  }
 
   const countBySlug = useMemo(() => {
     const map = new Map<string, number>();
-    for (const p of initialProducts) {
+    for (const p of productsWithLiveViews) {
       if (p.category?.slug) {
         map.set(p.category.slug, (map.get(p.category.slug) ?? 0) + 1);
       }
     }
     return map;
-  }, [initialProducts]);
+  }, [productsWithLiveViews]);
 
   const activeCategory = useMemo(
     () => categories.find((cat) => cat.slug === selectedCategory) ?? null,
@@ -61,7 +81,7 @@ export function CatalogClient({
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const list = initialProducts.filter((product) => {
+    const list = productsWithLiveViews.filter((product) => {
       if (selectedCategory !== "all" && product.category?.slug !== selectedCategory) {
         return false;
       }
@@ -77,11 +97,12 @@ export function CatalogClient({
     });
 
     const sorted = [...list];
+    if (sortMode === "views_desc") sorted.sort((a, b) => b.viewCount - a.viewCount);
     if (sortMode === "price_asc") sorted.sort((a, b) => a.price - b.price);
     if (sortMode === "price_desc") sorted.sort((a, b) => b.price - a.price);
     if (sortMode === "title_asc") sorted.sort((a, b) => a.title.localeCompare(b.title, "id"));
     return sorted;
-  }, [initialProducts, selectedCategory, onlyAvailable, searchQuery, sortMode]);
+  }, [productsWithLiveViews, selectedCategory, onlyAvailable, searchQuery, sortMode]);
 
   function handleAdd(product: PublicProduct) {
     const res = addItem({
@@ -188,6 +209,7 @@ export function CatalogClient({
                 className="rounded-xl border border-zinc-200 bg-white py-2 pl-8 pr-3 text-xs font-semibold text-zinc-800 focus:border-teal-600 focus:outline-none"
               >
                 <option value="featured">Unggulan</option>
+                <option value="views_desc">Paling Dilihat</option>
                 <option value="price_asc">Harga Terendah</option>
                 <option value="price_desc">Harga Tertinggi</option>
                 <option value="title_asc">Nama A-Z</option>
@@ -363,6 +385,7 @@ export function CatalogClient({
         storeName={storeName}
         adminWhatsapp={adminWhatsapp}
         onClose={() => setQuickViewProduct(null)}
+        onViewCountChange={handleViewCountChange}
       />
     </div>
   );
