@@ -15,6 +15,7 @@ export const DEFAULT_WA_TEMPLATE = [
   "Invoice: {invoiceCode}",
   "Nama: {customerName}",
   "No. WA: {customerPhone}",
+  "Email: {customerEmail}",
   "",
   "*Produk*",
   "{itemsList}",

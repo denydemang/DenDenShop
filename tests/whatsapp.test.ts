@@ -31,6 +31,7 @@ describe("WhatsApp helper", () => {
       invoiceCode: "DDS-20261222-AB12C",
       customerName: "Budi",
       customerPhone: "6289876543210",
+      customerEmail: "budi@contoh.com",
       items: [
         { productTitle: "Template Notion", qty: 2, lineTotal: 78000 },
         { productTitle: "Voucher Canva", qty: 1, lineTotal: 15000 },
@@ -40,9 +41,38 @@ describe("WhatsApp helper", () => {
     });
 
     assert.match(message, /DDS-20261222-AB12C/);
+    assert.match(message, /Email: budi@contoh\.com/);
     assert.match(message, /Template Notion x2/);
     assert.match(message, /Voucher Canva x1/);
     assert.match(message, /93\.000/);
+
+    const legacyMessage = buildOrderWhatsappMessage({
+      storeName: "DenDenShop",
+      adminWhatsapp: "081234567890",
+      template: "Invoice: {invoiceCode}\nNo. WA: {customerPhone}\nTotal: {totalAmount}",
+      invoiceCode: "DDS-20261222-AB12C",
+      customerName: "Budi",
+      customerPhone: "6289876543210",
+      customerEmail: "budi@contoh.com",
+      items: [{ productTitle: "Template Notion", qty: 1, lineTotal: 39000 }],
+      totalAmount: 39000,
+      confirmedAt: new Date("2026-12-22T11:30:00Z"),
+    });
+    assert.match(legacyMessage, /No\. WA: 6289876543210\nEmail: budi@contoh\.com/);
+
+    const customNoPhoneLine = buildOrderWhatsappMessage({
+      storeName: "DenDenShop",
+      adminWhatsapp: "081234567890",
+      template: "Pesanan {invoiceCode} - {totalAmount}",
+      invoiceCode: "DDS-20261222-AB12C",
+      customerName: "Budi",
+      customerPhone: "6289876543210",
+      customerEmail: "budi@contoh.com",
+      items: [{ productTitle: "Template Notion", qty: 1, lineTotal: 39000 }],
+      totalAmount: 39000,
+      confirmedAt: new Date("2026-12-22T11:30:00Z"),
+    });
+    assert.match(customNoPhoneLine, /\n\nEmail: budi@contoh\.com/);
 
     const url = buildWhatsappUrl("0812-3456-7890", message);
     assert.ok(url.startsWith("https://wa.me/6281234567890?text="));

@@ -221,6 +221,7 @@ export function SettingsManager({
               <code className="rounded bg-zinc-100 px-1 py-0.5">{`{invoiceCode}`}</code>{" "}
               <code className="rounded bg-zinc-100 px-1 py-0.5">{`{customerName}`}</code>{" "}
               <code className="rounded bg-zinc-100 px-1 py-0.5">{`{customerPhone}`}</code>{" "}
+              <code className="rounded bg-zinc-100 px-1 py-0.5">{`{customerEmail}`}</code>{" "}
               <code className="rounded bg-zinc-100 px-1 py-0.5">{`{itemsList}`}</code>{" "}
               <code className="rounded bg-zinc-100 px-1 py-0.5">{`{totalAmount}`}</code>{" "}
               <code className="rounded bg-zinc-100 px-1 py-0.5">{`{confirmedAt}`}</code>

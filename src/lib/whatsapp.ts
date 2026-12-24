@@ -60,6 +60,16 @@ export function buildOrderWhatsappMessage(params: OrderWaParams): string {
     message = message.replaceAll(token, value);
   }
 
+  const email = params.customerEmail?.trim();
+  if (email && !template.includes("{customerEmail}")) {
+    const phoneLine = `No. WA: ${params.customerPhone}`;
+    if (message.includes(phoneLine)) {
+      message = message.replace(phoneLine, `${phoneLine}\nEmail: ${email}`);
+    } else {
+      message += `\n\nEmail: ${email}`;
+    }
+  }
+
   if (params.customerNote?.trim() && !template.includes("{customerNote}")) {
     message += `\n\nCatatan: ${params.customerNote.trim()}`;
   }
