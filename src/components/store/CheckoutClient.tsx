@@ -160,16 +160,22 @@ export function CheckoutClient({
 
             <div>
               <label htmlFor="customerEmail" className="mb-1.5 block text-sm font-semibold text-zinc-800">
-                Email <span className="text-xs font-normal text-zinc-400">(opsional)</span>
+                Email <span className="text-rose-600">*</span>
               </label>
               <input
                 id="customerEmail"
                 type="email"
+                required
+                maxLength={191}
+                autoComplete="email"
                 value={customerEmail}
                 onChange={(e) => setCustomerEmail(e.target.value)}
                 placeholder="budi@contoh.com"
                 className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/15"
               />
+              <p className="mt-1 text-xs text-zinc-500">
+                Digunakan untuk pengiriman produk digital atau konfirmasi pesanan.
+              </p>
             </div>
 
             <div>

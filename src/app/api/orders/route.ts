@@ -159,7 +159,7 @@ export async function POST(req: NextRequest) {
           invoiceCode,
           customerName,
           customerPhone: normalizeWhatsappNumber(customerPhone),
-          customerEmail: customerEmail || null,
+          customerEmail,
           customerNote: customerNote || null,
           subtotal,
           totalAmount: subtotal,

@@ -76,9 +76,9 @@ export const createOrderSchema = z.object({
   customerEmail: z
     .string()
     .trim()
-    .email("Format email tidak valid.")
-    .optional()
-    .or(z.literal("")),
+    .min(1, "Email wajib diisi.")
+    .max(191, "Email maksimal 191 karakter.")
+    .email("Format email tidak valid."),
   customerNote: z.string().trim().max(500).optional().or(z.literal("")),
   items: z
     .array(
