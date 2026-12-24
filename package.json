@@ -12,6 +12,13 @@
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.mjs",
     "db:setup": "prisma db push && node prisma/seed.mjs",
+    "docker:dev": "docker compose -f docker-compose.dev.yml up -d",
+    "docker:dev:build": "docker compose -f docker-compose.dev.yml up -d --build",
+    "docker:dev:ext": "docker compose -f docker-compose.dev.yml -f docker-compose.external-mysql.yml up -d",
+    "docker:dev:mysql": "docker compose -f docker-compose.dev.yml -f docker-compose.mysql.yml up -d",
+    "docker:logs": "docker logs -f dendenshop",
+    "docker:down": "docker compose -f docker-compose.dev.yml down",
+    "docker:prod": "docker compose up -d --build",
     "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {

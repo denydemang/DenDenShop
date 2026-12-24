@@ -1,0 +1,33 @@
+FROM node:22-alpine
+
+RUN apk add --no-cache openssl libc6-compat ffmpeg && \
+    addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs && \
+    mkdir -p /app/data/uploads /app/.next && \
+    chown -R nextjs:nodejs /app
+
+WORKDIR /app
+
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+COPY --chown=nextjs:nodejs package.json package-lock.json* ./
+RUN if [ -f package-lock.json ]; then \
+      npm ci --no-audit --no-fund --ignore-scripts; \
+    else \
+      npm install --no-audit --no-fund --ignore-scripts; \
+    fi && \
+    sync && \
+    npm rebuild --foreground-scripts
+
+COPY --chown=nextjs:nodejs prisma ./prisma
+RUN npx prisma generate && chown -R nextjs:nodejs /app/node_modules /app/.next /app/data
+
+COPY --chown=nextjs:nodejs docker/dev-entrypoint.sh /usr/local/bin/dev-entrypoint.sh
+RUN chmod +x /usr/local/bin/dev-entrypoint.sh
+
+USER nextjs
+EXPOSE 3000
+
+ENTRYPOINT ["/usr/local/bin/dev-entrypoint.sh"]

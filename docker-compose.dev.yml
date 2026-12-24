@@ -1,0 +1,53 @@
+# Mode development dengan hot reload (tanpa rebuild image setiap ubah kode).
+# Kompatibel dengan macOS Docker Desktop & Linux VPS (x86_64 maupun ARM64).
+#
+# Mode 1 (MySQL host/eksternal):  npm run docker:dev
+# Mode 2 (container MySQL lain):  npm run docker:dev:ext
+# Mode 3 (MySQL 8 terisolasi):    npm run docker:dev:mysql
+# Rebuild hanya jika package.json / Dockerfile.dev berubah: npm run docker:dev:build
+#
+# Untuk produksi publik, selalu gunakan docker-compose.yml (hardened, read_only).
+
+services:
+  dendenshop:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: dendenshop
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      NEXT_TELEMETRY_DISABLED: "1"
+      UPLOAD_DIR: "/app/data/uploads"
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+      WATCHPACK_POLLING: "${WATCHPACK_POLLING:-false}"
+    volumes:
+      - ./src:/app/src
+      - ./prisma:/app/prisma
+      - ./public:/app/public
+      - ./docker:/app/docker
+      - ./next.config.ts:/app/next.config.ts
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./postcss.config.mjs:/app/postcss.config.mjs
+      - ./eslint.config.mjs:/app/eslint.config.mjs
+      - dendenshop_dev_next:/app/.next
+      - dendenshop_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 45s
+      retries: 3
+
+volumes:
+  dendenshop_dev_next:
+  dendenshop_data:

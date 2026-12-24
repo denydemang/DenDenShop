@@ -71,6 +71,25 @@ Masuk ke **Admin → Pengaturan & QRIS**, tempel string QRIS statis merchant (`0
 
 > Data upload gambar & video (`/app/data/uploads`) disimpan di named volume `dendenshop_data`. Pada Mode 3, database MySQL disimpan di named volume `dendenshop_mysql_data`.
 
+## Mode Development Docker (Hot Reload tanpa Rebuild)
+
+Cocok saat aktif mengubah kode di macOS maupun Linux VPS (sudah termasuk `ffmpeg` & UID `1001` yang sama dengan produksi sehingga volume upload `dendenshop_data` aman saat pindah dev ↔ prod):
+
+```bash
+npm run docker:dev        # Mode 1: MySQL host/eksternal
+npm run docker:dev:ext    # Mode 2: Container MySQL lain (mis. laravel_mysql)
+npm run docker:dev:mysql  # Mode 3: Container MySQL 8 terisolasi
+npm run docker:logs       # Lihat log container
+npm run docker:down       # Hentikan container dev
+```
+
+Rebuild hanya diperlukan saat `package.json`, `package-lock.json`, atau `Dockerfile.dev` berubah:
+```bash
+npm run docker:dev:build
+```
+
+> Untuk server produksi publik di VPS, selalu gunakan `docker-compose.yml` (`npm run docker:prod` atau override MySQL yang sesuai), bukan mode dev.
+
 ## Development Lokal
 
 ```bash

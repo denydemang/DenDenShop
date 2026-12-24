@@ -4,8 +4,13 @@ WORKDIR /app
 
 FROM base AS deps
 COPY package.json package-lock.json* ./
-COPY prisma ./prisma
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+RUN if [ -f package-lock.json ]; then \
+      npm ci --no-audit --no-fund --ignore-scripts; \
+    else \
+      npm install --no-audit --no-fund --ignore-scripts; \
+    fi && \
+    sync && \
+    npm rebuild --foreground-scripts
 
 FROM base AS builder
 ENV NEXT_TELEMETRY_DISABLED=1
